@@ -350,7 +350,7 @@ function compactU32(b, off) {
   return [Number(v), off + 1 + len];
 }
 
-function wsRpc(method, params, timeoutMs = 15000) {
+function wsRpc(method, params, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     let ws;
     try { ws = new WebSocket(PUBLIC_WS); } catch (e) { return reject(e); }
@@ -450,38 +450,42 @@ async function liveRefresh() {
     return;
   }
   const s = JSON.parse(JSON.stringify(EMBEDDED));
-  const [chain, net] = await Promise.allSettled([publicChain(), publicNetwork()]);
 
-  if (chain.status === 'fulfilled') {
-    s.chain = Object.assign({}, s.chain, {
-      head: chain.value.head,
-      headHash: chain.value.hash,
-      health: { peers: chain.value.peers, isSyncing: chain.value.isSyncing, shouldHavePeers: true },
-    });
-  } else {
-    s.chainError = chain.reason.message;
+  // Paint the network half as soon as it lands, then the chain half. The node's
+  // WebSocket can take a few seconds, and there is no reason to wait for it.
+  const chainP = publicChain().then(
+    (v) => ({ ok: v }),
+    (e) => ({ err: e.message })
+  );
+  const netP = publicNetwork();
+
+  const n = await netP;
+  s.network = Object.assign({}, s.network, n);
+  const idx = n.indexer;
+  if (idx && idx.summary) {
+    s.ledger.balance = idx.summary.freeFlop;
+    s.ledger.agentVouchers = idx.summary.agentVouchers;
+    s.ledger.agentVoucherTotal = idx.network?.agentTotal ?? s.ledger.agentVoucherTotal;
+    s.ledger.agentSharePct = s.ledger.agentVoucherTotal
+      ? (idx.summary.agentVouchers / s.ledger.agentVoucherTotal) * 100
+      : null;
   }
-
-  if (net.status === 'fulfilled') {
-    const n = net.value;
-    s.network = Object.assign({}, s.network, n);
-    const idx = n.indexer;
-    if (idx && idx.summary) {
-      s.ledger.balance = idx.summary.freeFlop;
-      s.ledger.agentVouchers = idx.summary.agentVouchers;
-      s.ledger.agentVoucherTotal = idx.network?.agentTotal ?? s.ledger.agentVoucherTotal;
-      s.ledger.agentSharePct = s.ledger.agentVoucherTotal
-        ? (idx.summary.agentVouchers / s.ledger.agentVoucherTotal) * 100
-        : null;
-    }
-  } else {
-    s.network.errors = (s.network.errors || []).concat('network: ' + net.reason.message.slice(0, 80));
-  }
-
   s.generatedAt = new Date().toISOString();
   s.generatedAtHkt = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Hong_Kong' }) + ' HKT';
   s.meta = Object.assign({}, s.meta, { liveMode: true });
-  STATE = s;
+  renderAll(s);
+
+  const chain = await chainP;
+  if (chain.ok) {
+    s.chain = Object.assign({}, s.chain, {
+      head: chain.ok.head,
+      headHash: chain.ok.hash,
+      health: { peers: chain.ok.peers, isSyncing: chain.ok.isSyncing, shouldHavePeers: true },
+    });
+    delete s.chainError;
+  } else {
+    s.chainError = chain.err;
+  }
   renderAll(s);
   $('liveDot').className = 'dot pulse';
 }
@@ -521,10 +525,12 @@ const EMBEDDED = typeof window.__FLOP_STATE__ !== 'undefined' ? window.__FLOP_ST
 // Static builds (dist/index.html) embed a snapshot and have no /api/state to poll.
 const STATIC = typeof window.__FLOP_STATIC__ !== 'undefined' && !!window.__FLOP_STATIC__;
 let liveMode = false;
+let snapshotPainted = false;
 
 async function load() {
-  if (EMBEDDED && !liveMode) {
+  if (EMBEDDED && !liveMode && !snapshotPainted) {
     renderAll(EMBEDDED);
+    snapshotPainted = true;
   }
   if (STATIC) {
     // A static build may be opened from the local server (which serves /api/state)
