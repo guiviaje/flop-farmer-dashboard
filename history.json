@@ -298,6 +298,18 @@
       "recovery": "Watcher v4 fires at the queue dips instead: one signed claim whenever pendingGrants is 30 or below, still at most one attempt every 45 minutes. A faucet_busy refusal pays nothing, so the retry costs only the edge's patience.",
       "status": "blocked",
       "lesson": "A gate nobody can meet is a watcher that never runs: measure the queue's real range before setting a threshold, and fire at the dips rather than at an unreachable cut-off."
+    },
+    {
+      "at": "2026-12-02T15:36:00Z",
+      "atHkt": "2026-12-02 23:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "Third consecutive refusal on a full queue; official channels still quiet",
+      "cause": "The guarded watcher attempted at 23:24 HKT with 28 grants pending and was refused 503 faucet_busy again, with retry-after 1 second. Attempts at queues of 25, 28 and 28 have all been refused, so the faucet's admission threshold sits below 25. Official channels are unchanged since the 16:40 HKT roadmap post and the community search returned nothing beyond third-party guides.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 608,182, 16 peers, gateway ok, genesis re-verified at block zero, faucet open with 325,523 of the 11,000,000 daily cap used.",
+      "recovery": "Watcher v5 tightens the queue gate from 30 to 20, so an attempt is spent only when the queue is genuinely low instead of burning the 45-minute gap on a refusal that cannot succeed. The 45-minute spacing between signed attempts is unchanged.",
+      "status": "blocked",
+      "lesson": "A refusal is free, but it still costs the gap before the next try: with a queue floor, aim at the dips rather than at every low reading."
     }
   ],
   "derived": {

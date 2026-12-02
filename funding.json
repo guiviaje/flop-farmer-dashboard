@@ -43,6 +43,12 @@
       "result": "refused",
       "reason": "faucet_busy - queue full (retry-after 1s), request did not reach the faucet",
       "paid": false
+    },
+    {
+      "atHkt": "2026-12-02 23:24 HKT",
+      "result": "refused",
+      "reason": "faucet_busy - queue 28 pending, request did not reach the faucet",
+      "paid": false
     }
   ],
   "claimPool": "refill",
