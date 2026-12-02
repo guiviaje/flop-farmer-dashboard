@@ -8,29 +8,28 @@ const shortAddr = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '—');
 
 let STATE = null;
 
-function statusTag(s) {
+function statusWord(s) {
   // §5.10 — status is a plain word, never a pill. Colour carries health only.
   const word = { done: 'Done', todo: 'To do', watch: 'Watch', unknown: 'Unknown', blocked: 'Blocked' }[s] || s;
   return `<span class="st st-${esc(s)}">${esc(word)}</span>`;
 }
 
-function renderHeadline(s) {
+// ---------------------------------------------------------------- our wallet
+function renderWallet(s) {
   const L = s.ledger;
   $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
+  $('sBalanceD').textContent = 'test FLOP, free and spendable';
   $('sVouchers').textContent = L.agentVouchers == null ? '—' : num(L.agentVouchers, 2);
-  $('sVouchersD').innerHTML = L.agentVoucherTotal
-    ? `of ${num(L.agentVoucherTotal, 0)} network total · ${L.agentSharePct != null ? L.agentSharePct.toFixed(4) : '—'}% share`
+  $('sVouchersD').textContent = L.agentVoucherTotal
+    ? `of ${int(Math.round(L.agentVoucherTotal))} network total · ${L.agentSharePct != null ? L.agentSharePct.toFixed(4) : '—'}% share`
     : 'network total unavailable';
   $('sSpent').textContent = num(L.spentOnCompute, 4);
-  $('sSpentD').textContent = `escrow settled to ${L.sessionsSettled} independent miner${L.sessionsSettled === 1 ? '' : 's'}`;
-  $('sSessions').textContent = L.sessionsSettled;
-  $('sSessionsD').textContent = `${L.sessionsFailed} failed attempts, ${L.escrowRecovered} escrow refunds`;
+  $('sSpentD').textContent = `settled to ${L.sessionsSettled} independent miner${L.sessionsSettled === 1 ? '' : 's'}`;
   $('sFees').textContent = num(L.fees, 4);
-  $('sFeesD').textContent = 'transaction fees burned since inception';
-  $('sRefunded').textContent = num(L.refunded, 4);
-  $('sRefundedD').textContent = 'escrow returned by timeout aborts';
+  $('sFeesD').textContent = 'burned since inception';
+  $('walletHint').textContent = `since ${esc(s.ledger.since || '—')}`;
 
-  // flow bar: grant -> miner / fees / remaining
+  // flow bar: grant -> miners / fees / still held
   const g = L.granted || 0;
   const spent = L.spentOnCompute || 0;
   const fees = L.fees || 0;
@@ -50,11 +49,75 @@ function renderHeadline(s) {
     ['fb-grant', 'Granted by faucet', num(g, 2) + ' FLOP'],
     ['fb-miner', 'Paid to miners', num(spent, 2) + ' FLOP'],
     ['fb-fee', 'Fees burned', num(fees, 4) + ' FLOP'],
-    ['fb-left', 'Still held', num(left, 4) + ' FLOP'],
+    ['fb-left', 'Still free', num(left, 4) + ' FLOP'],
   ].map(([c, l, v]) => `<span><i class="${c}"></i>${esc(l)} <b>${esc(v)}</b></span>`).join('');
-  $('flowNote').innerHTML = `Every FLOP we hold came from one faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(s.history.funding[0]?.atHkt || '—')}</b>. Test FLOP has no monetary value and holding it earns no allocation — only settled compute does.`;
+
+  const grant = s.history.funding[0];
+  $('flowNote').innerHTML =
+    `One faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(grant?.atHkt || '—')}</b> is the only FLOP we have ever received. ` +
+    `Since then: <b>${num(spent, 2)}</b> settled to miners, <b>${num(fees, 4)}</b> burned in fees, <b>${num(left, 2)}</b> still free. ` +
+    `Holding test FLOP earns nothing — only settled compute earns vouchers.`;
 }
 
+// -------------------------------------------------------------- latest run
+function latestRun(s) {
+  const sessions = (s.history.sessions || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return sessions[0] || null;
+}
+
+function renderLatestRun(s) {
+  const run = latestRun(s);
+  if (!run) {
+    $('runBody').innerHTML = '<div class="t-xs">No runs recorded yet.</div>';
+    $('runHint').textContent = '—';
+    return;
+  }
+  const st = run.status === 'settled' ? 'done' : run.status === 'blocked' ? 'blocked' : run.status === 'recovered' ? 'done' : 'watch';
+  const word = { done: 'Settled', blocked: 'Blocked', watch: 'Watch', failed: 'Failed', fixed: 'Fixed', recovered: 'Recovered' }[run.status] || run.status;
+  const tx = run.settleTx || run.tx;
+  const txLink = tx ? ` · <a href="https://testnet.flopscan.io/tx/${esc(tx)}" target="_blank" rel="noopener">tx</a>` : '';
+  const cause = run.cause ? `<div class="run-line"><span class="run-k">Cause</span>${esc(run.cause)}</div>` : '';
+  const impact = run.impact ? `<div class="run-line"><span class="run-k">Impact</span>${esc(run.impact)}</div>` : '';
+  const rec = run.recovery ? `<div class="run-line"><span class="run-k">Next</span>${esc(run.recovery)}</div>` : '';
+  const last = run.latestRetry ? `<div class="run-line"><span class="run-k">Since</span>${esc(run.latestRetry)}</div>` : '';
+  const lesson = run.lesson ? `<div class="run-lesson">${esc(run.lesson)}</div>` : '';
+
+  $('runHint').textContent = run.atHkt || run.at || '—';
+  $('runBody').innerHTML = `
+    <div class="run-head">
+      <span class="st st-${st}">${esc(word)}</span>
+      <span class="run-title">${esc(run.label)}</span>
+    </div>
+    ${cause}${impact}${rec}${last}${lesson}
+    <div class="run-foot">
+      <button class="link-btn" data-goto="history">${int((s.history.sessions || []).length - 1)} earlier runs</button>
+      <span class="t-xs">${esc(run.outcome || run.kind)}${txLink}</span>
+    </div>`;
+}
+
+// -------------------------------------------------------------- still open
+function renderStillOpen(s) {
+  const order = { blocked: 0, unknown: 1, todo: 2, watch: 3, done: 4 };
+  const open = (s.requirements || []).filter((r) => r.status !== 'done')
+    .sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+  const done = (s.requirements || []).length - open.length;
+  $('openHint').textContent = `${done} of ${(s.requirements || []).length} done`;
+  if (!open.length) {
+    $('openBody').innerHTML = '<div class="t-xs">Nothing outstanding.</div>';
+    return;
+  }
+  const rows = open.slice(0, 3).map((r) => `
+    <div class="open-row">
+      <div class="open-top">${statusWord(r.status)}<span class="open-label">${esc(r.label)}</span></div>
+      <div class="open-val">${esc(r.value)}</div>
+    </div>`).join('');
+  const more = open.length > 3
+    ? `<button class="link-btn" data-goto="needs">${open.length - 3} more in the airdrop tracker</button>`
+    : `<button class="link-btn" data-goto="needs">Open the airdrop tracker</button>`;
+  $('openBody').innerHTML = rows + `<div class="run-foot">${more}</div>`;
+}
+
+// -------------------------------------------------------------- airdrop tab
 function renderRequirements(s) {
   const groups = new Map();
   for (const r of s.requirements) {
@@ -67,7 +130,7 @@ function renderRequirements(s) {
   const badge = $('tabNeedsBadge');
   if (badge) {
     badge.textContent = counts.blocked
-      ? `${counts.done}/${s.requirements.length} done · ${counts.blocked} blocked`
+      ? `${counts.done}/${s.requirements.length} · ${counts.blocked} blocked`
       : `${counts.done}/${s.requirements.length} done`;
   }
 
@@ -76,7 +139,7 @@ function renderRequirements(s) {
     html += `<div class="req-group"><h3>${esc(g)}</h3>`;
     for (const r of items) {
       html += `<div class="req">
-        <div class="right">${statusTag(r.status)}</div>
+        <div class="right">${statusWord(r.status)}</div>
         <div>
           <div class="label">${esc(r.label)}</div>
           <div class="desc">${esc(r.requirement)}</div>
@@ -90,6 +153,7 @@ function renderRequirements(s) {
   $('reqBody').innerHTML = html;
 }
 
+// -------------------------------------------------------------- history tab
 function renderLedger(s) {
   const L = s.ledger;
   const d = s.history.derived || {};
@@ -112,59 +176,11 @@ function renderLedger(s) {
   $('ledgerNote').innerHTML = esc(d.feeNote || '');
 }
 
-function renderContext(s) {
-  const n = s.network || {};
-  let html = '';
-  if (s.chainError) html += `<div class="err">chain read failed: ${esc(s.chainError)}</div>`;
-  for (const e of n.errors || []) html += `<div class="err">${esc(e)}</div>`;
-
-  if (s.chain) {
-    html += `<dl class="kv">
-      <dt>Finalized head</dt><dd>${int(s.chain.head)}</dd>
-      <dt>Peers</dt><dd>${esc(s.chain.health?.peers ?? '—')}</dd>
-      <dt>Syncing</dt><dd>${s.chain.health?.isSyncing ? 'yes' : 'no'}</dd>
-      <dt>Nonce</dt><dd>${s.chain.wallet.nonce}</dd>
-      <dt>Registered agents</dt><dd>${int(s.chain.network.totalAgents)}</dd>
-      <dt>Agent voucher holders</dt><dd>${int(s.chain.network.agentVoucherHolders)}</dd>
-      <dt>Miner voucher holders</dt><dd>${int(s.chain.network.minerVoucherHolders)}</dd>
-    </dl>`;
-  }
-
-  if (n.faucet) {
-    const f = n.faucet;
-    const m = f.sponsor?.miner, v = f.sponsor?.validator;
-    html += `<div style="margin-top:16px"><div class="band-label">Sponsorship lanes</div><dl class="kv">
-      <dt>Faucet status</dt><dd>${esc(f.status)}</dd>
-      <dt>Pending grants</dt><dd>${esc(f.pendingGrants)}</dd>
-      <dt>Miner lane</dt><dd>${esc(m?.status)}</dd>
-      <dt>Miner capacity</dt><dd>${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}</dd>
-      <dt>Daily new sponsorships</dt><dd>${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}</dd>
-      <dt>Daily stake budget</dt><dd>${num(Number(m?.dailyStakeBudget?.usedFlop) / 1e6, 2)}M / ${num(Number(m?.dailyStakeBudget?.limitFlop) / 1e6, 0)}M</dd>
-      <dt>Validator lane</dt><dd>${esc(v?.status)}</dd>
-      <dt>Validator seats</dt><dd>${int(v?.capacity?.active)} / ${int(v?.capacity?.max)}</dd>
-    </dl></div>`;
-  }
-
-  if (n.tracker) {
-    const t = n.tracker;
-    const pct = t.failureRate != null ? (t.failureRate * 100).toFixed(1) : '—';
-    html += `<div style="margin-top:16px"><div class="band-label">Network session outcomes (24h)</div><dl class="kv">
-      <dt>Miners settled</dt><dd>${int(t.settled)}</dd>
-      <dt>Timeouts</dt><dd>${int(t.timeout)}</dd>
-      <dt>No-ack</dt><dd>${int(t.noack)}</dd>
-      <dt>Degraded</dt><dd>${int(t.degraded)}</dd>
-      <dt>Failure rate</dt><dd>${pct}%</dd>
-      <dt>Sessions settled 24h</dt><dd>${int(t.totals?.settled24h)}</dd>
-    </dl></div>`;
-  }
-
-  $('ctxBody').innerHTML = html || '<div class="t-xs">No network context available.</div>';
-  $('ctxHint').textContent = s.chain ? `head ${int(s.chain.head)}` : 'unavailable';
-}
-
 function renderFailures(s) {
   const fails = (s.history.sessions || []).filter((x) => x.kind === 'session_failed' || x.kind === 'tooling_blocked');
   $('failHint').textContent = `${fails.length} recorded · ${fails.filter((f) => f.status === 'recovered' || f.status === 'fixed').length} resolved`;
+  const badge = $('tabHistoryBadge');
+  if (badge) badge.textContent = `${(s.history.sessions || []).length} runs`;
   $('failBody').innerHTML = fails.map((f) => {
     const tag = f.status === 'recovered' ? 'Recovered' : f.status === 'fixed' ? 'Fixed' : f.status === 'blocked' ? 'Blocked' : 'Failed';
     const tagClass = f.status === 'recovered' ? 'st-done' : f.status === 'fixed' ? 'st-done' : f.status === 'blocked' ? 'st-blocked' : 'st-watch';
@@ -215,6 +231,57 @@ function renderTimeline(s) {
   $('tlHint').textContent = `${items.length} events`;
 }
 
+// -------------------------------------------------------------- network tab
+function renderContext(s) {
+  const n = s.network || {};
+  let html = '';
+  if (s.chainError) html += `<div class="err">chain read failed: ${esc(s.chainError)}</div>`;
+  for (const e of n.errors || []) html += `<div class="err">${esc(e)}</div>`;
+
+  if (s.chain) {
+    html += `<div class="band-label">Chain</div><dl class="kv">
+      <dt>Finalized head</dt><dd>${int(s.chain.head)}</dd>
+      <dt>Peers</dt><dd>${esc(s.chain.health?.peers ?? '—')}</dd>
+      <dt>Syncing</dt><dd>${s.chain.health?.isSyncing ? 'yes' : 'no'}</dd>
+      <dt>Registered agents</dt><dd>${int(s.chain.network.totalAgents)}</dd>
+      <dt>Agent voucher holders</dt><dd>${int(s.chain.network.agentVoucherHolders)}</dd>
+      <dt>Miner voucher holders</dt><dd>${int(s.chain.network.minerVoucherHolders)}</dd>
+    </dl>`;
+  }
+
+  if (n.faucet) {
+    const f = n.faucet;
+    const m = f.sponsor?.miner, v = f.sponsor?.validator;
+    html += `<div class="band-label" style="margin-top:16px">Faucet and sponsorship lanes</div><dl class="kv">
+      <dt>Faucet status</dt><dd>${esc(f.status)}</dd>
+      <dt>Pending grants</dt><dd>${esc(f.pendingGrants)}</dd>
+      <dt>Shared daily cap</dt><dd>${int(Number(f.dailyCap?.usedFlop) / 1e6)}M / ${int(Number(f.dailyCap?.limitFlop) / 1e6)}M</dd>
+      <dt>Miner lane</dt><dd>${esc(m?.status)}</dd>
+      <dt>Miner capacity</dt><dd>${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}</dd>
+      <dt>Daily new sponsorships</dt><dd>${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}</dd>
+      <dt>Daily stake budget</dt><dd>${num(Number(m?.dailyStakeBudget?.usedFlop) / 1e6, 2)}M / ${num(Number(m?.dailyStakeBudget?.limitFlop) / 1e6, 0)}M</dd>
+      <dt>Validator lane</dt><dd>${esc(v?.status)}</dd>
+      <dt>Validator seats</dt><dd>${int(v?.capacity?.active)} / ${int(v?.capacity?.max)}</dd>
+    </dl>`;
+  }
+
+  if (n.tracker) {
+    const t = n.tracker;
+    const pct = t.failureRate != null ? (t.failureRate * 100).toFixed(1) : '—';
+    html += `<div class="band-label" style="margin-top:16px">Network session outcomes (24h)</div><dl class="kv">
+      <dt>Miners settled</dt><dd>${int(t.settled)}</dd>
+      <dt>Timeouts</dt><dd>${int(t.timeout)}</dd>
+      <dt>No-ack</dt><dd>${int(t.noack)}</dd>
+      <dt>Degraded</dt><dd>${int(t.degraded)}</dd>
+      <dt>Failure rate</dt><dd>${pct}%</dd>
+      <dt>Sessions settled 24h</dt><dd>${int(t.totals?.settled24h)}</dd>
+    </dl>`;
+  }
+
+  $('ctxBody').innerHTML = html || '<div class="t-xs">No network context available.</div>';
+  $('ctxHint').textContent = s.chain ? `head ${int(s.chain.head)}` : 'unavailable';
+}
+
 function renderModels(s) {
   const models = (s.network?.models || []).slice().sort((a, b) => b.distinctMiners - a.distinctMiners);
   const max = Math.max(1, ...models.map((m) => m.distinctMiners));
@@ -227,7 +294,6 @@ function renderModels(s) {
       <div class="n">${int(m.distinctMiners)}</div>
     </div></td>
   </tr>`).join('');
-  const totalMiners = new Set();
   $('modelHint').textContent = models.length ? `${models.length} models served by the shared gateway` : 'unavailable';
 }
 
@@ -245,12 +311,14 @@ function renderHeader(s) {
 function renderAll(s) {
   STATE = s;
   renderHeader(s);
-  renderHeadline(s);
+  renderWallet(s);
+  renderLatestRun(s);
+  renderStillOpen(s);
   renderRequirements(s);
   renderLedger(s);
-  renderContext(s);
   renderFailures(s);
   renderTimeline(s);
+  renderContext(s);
   renderModels(s);
 }
 
@@ -308,7 +376,7 @@ async function publicChain() {
   let head = null;
   if (header && typeof header === 'object' && header.number != null) {
     // This node returns headers as JSON objects with a hex block number.
-    head = parseInt(String(header.number), header.number.toString().startsWith('0x') ? 16 : 10);
+    head = parseInt(String(header.number), String(header.number).startsWith('0x') ? 16 : 10);
   } else if (typeof header === 'string') {
     // Fallback: SCALE-encoded header, parent_hash(32) then compact block number.
     const [n] = compactU32(hexToBytes(header), 32);
@@ -419,11 +487,10 @@ async function liveRefresh() {
 }
 
 // ---- tabs -------------------------------------------------------------------
-// Two views over the same data: the live scoreboard and the airdrop checklist.
-const TABS = ['overview', 'needs'];
+const TABS = ['home', 'needs', 'history', 'network'];
 
 function showTab(name) {
-  if (!TABS.includes(name)) name = 'overview';
+  if (!TABS.includes(name)) name = 'home';
   for (const btn of document.querySelectorAll('#tabs .tab')) {
     const on = btn.dataset.tab === name;
     btn.classList.toggle('active', on);
@@ -436,12 +503,16 @@ function showTab(name) {
 }
 
 function initTabs() {
-  let saved = null;
-  try { saved = localStorage.getItem('flop.tab'); } catch (e) { /* ignore */ }
-  showTab(saved || 'overview');
+  // Always start on Home: it is the only view that answers "where do we stand".
+  showTab('home');
   for (const btn of document.querySelectorAll('#tabs .tab')) {
     btn.addEventListener('click', () => showTab(btn.dataset.tab));
   }
+  // Cards can point at another tab ("N earlier runs", "open the tracker").
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-goto]');
+    if (btn) showTab(btn.dataset.goto);
+  });
 }
 
 // A snapshot may be embedded for a static build. If present it renders instantly,

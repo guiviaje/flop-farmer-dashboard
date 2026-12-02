@@ -31,6 +31,7 @@ const MINER_VOUCHER = '0xc0c7530b3840cb2e29ac8714fda06d6c1f353bcc20e2dbb156693c7
 const VOUCHER_ELIGIBLE_BLOCK = 448897;
 
 const f = (x) => (x == null ? null : Number(BigInt(x)) / 1e18);
+const intOrDash = (x) => (x == null ? '—' : Number(x).toLocaleString('en-US'));
 const fetchJson = async (url, ms = 12000) => {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
@@ -281,10 +282,10 @@ function buildRequirements(chain, net, history) {
     items.push({
       id: 'sponsor-lane',
       group: 'Miner track',
-      label: 'Miner sponsorship lane open',
+      label: 'Miner sponsorship availability',
       requirement: 'The Testnet sponsor approves miners automatically while the daily sponsorship and stake budgets allow. A request without a grant gets 429 when a daily limit is reached.',
       status: m.status === 'open' ? 'done' : m.status === 'automatic_full' ? 'watch' : 'blocked',
-      value: `${m.status} | ${m.capacity?.used}/${m.capacity?.max} used | daily ${m.dailyNewSponsorships?.used}/${m.dailyNewSponsorships?.limit}`,
+      value: `${m.status === 'open' ? 'open' : 'closed'} · ${intOrDash(m.capacity?.used)} of ${intOrDash(m.capacity?.max)} miners · ${intOrDash(m.dailyNewSponsorships?.used)} of ${intOrDash(m.dailyNewSponsorships?.limit)} new sponsorships today`,
       source: 'https://faucet.flop.network/limits',
     });
   }

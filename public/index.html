@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FLOP Farmer — testnet scoreboard</title>
-<meta name="description" content="Live FLOP Testnet agent scoreboard: what the airdrop needs, what we have earned and spent, and every failure with its recovery." />
+<meta name="description" content="Live FLOP Testnet agent scoreboard: where our wallet stands, what the airdrop needs, and every run we have made." />
 <link rel="stylesheet" href="/style.css" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23151515'/><text x='16' y='23' font-size='18' font-family='Inter,sans-serif' font-weight='500' text-anchor='middle' fill='%23E8E8E8'>F</text></svg>" />
 </head>
@@ -27,54 +27,79 @@
 
 <div class="wrap">
 
-  <!-- ===================== headline ===================== -->
-  <div class="panel">
-    <div class="stats" id="headline">
-      <div class="stat"><div class="k">Balance</div><div class="v" id="sBalance">—</div><div class="d" id="sBalanceD">test FLOP, free and spendable</div></div>
-      <div class="stat"><div class="k">Agent vouchers</div><div class="v" id="sVouchers">—</div><div class="d" id="sVouchersD">—</div></div>
-      <div class="stat"><div class="k">Paid to miners</div><div class="v" id="sSpent">—</div><div class="d" id="sSpentD">—</div></div>
-      <div class="stat"><div class="k">Sessions settled</div><div class="v" id="sSessions">—</div><div class="d" id="sSessionsD">—</div></div>
-      <div class="stat"><div class="k">Fees burned</div><div class="v" id="sFees">—</div><div class="d" id="sFeesD">—</div></div>
-      <div class="stat"><div class="k">Recovered</div><div class="v up" id="sRefunded">—</div><div class="d" id="sRefundedD">—</div></div>
-    </div>
-    <div class="panel-body">
-      <div class="flowbar" id="flowBar"></div>
-      <div class="legend" id="flowLegend"></div>
-      <div class="note" id="flowNote"></div>
-    </div>
-  </div>
-
   <!-- ===================== tabs ===================== -->
   <nav class="tabs" id="tabs" role="tablist">
-    <button class="tab active" role="tab" data-tab="overview" aria-selected="true"><span class="tab-label">Overview</span></button>
+    <button class="tab active" role="tab" data-tab="home" aria-selected="true"><span class="tab-label">Home</span></button>
     <button class="tab" role="tab" data-tab="needs" aria-selected="false"><span class="tab-label">Airdrop needs</span><span class="tab-badge" id="tabNeedsBadge">—</span></button>
+    <button class="tab" role="tab" data-tab="history" aria-selected="false"><span class="tab-label">Our history</span><span class="tab-badge" id="tabHistoryBadge">—</span></button>
+    <button class="tab" role="tab" data-tab="network" aria-selected="false"><span class="tab-label">Network</span></button>
   </nav>
 
-  <section class="tab-panel active" data-panel="overview">
+  <!-- ===================== HOME ===================== -->
+  <section class="tab-panel active" data-panel="home">
 
-    <!-- ===================== ledger + context ===================== -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Our wallet</h2>
+        <span class="hint" id="walletHint">—</span>
+      </div>
+      <div class="stats" id="headline">
+        <div class="stat"><div class="k">Balance</div><div class="v" id="sBalance">—</div><div class="d" id="sBalanceD">test FLOP, free</div></div>
+        <div class="stat"><div class="k">Agent vouchers</div><div class="v" id="sVouchers">—</div><div class="d" id="sVouchersD">—</div></div>
+        <div class="stat"><div class="k">Paid to miners</div><div class="v" id="sSpent">—</div><div class="d" id="sSpentD">—</div></div>
+        <div class="stat"><div class="k">Fees burned</div><div class="v" id="sFees">—</div><div class="d" id="sFeesD">—</div></div>
+      </div>
+      <div class="panel-body">
+        <div class="flowbar" id="flowBar"></div>
+        <div class="legend" id="flowLegend"></div>
+        <div class="note" id="flowNote"></div>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div class="panel">
         <div class="panel-head">
-          <h2>FLOP gained and used since inception</h2>
-          <span class="hint" id="ledgerHint">—</span>
+          <h2>Latest run</h2>
+          <span class="hint" id="runHint">—</span>
         </div>
-        <div class="panel-body">
-          <dl class="kv" id="ledgerKv"></dl>
-          <div class="note" id="ledgerNote"></div>
-        </div>
+        <div class="panel-body" id="runBody"></div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <h2>Network context</h2>
-          <span class="hint" id="ctxHint">—</span>
+          <h2>Still open</h2>
+          <span class="hint" id="openHint">—</span>
         </div>
-        <div class="panel-body" id="ctxBody"></div>
+        <div class="panel-body" id="openBody"></div>
       </div>
     </div>
 
-    <!-- ===================== failure log ===================== -->
+  </section><!-- /home -->
+
+  <!-- ===================== AIRDROP NEEDS ===================== -->
+  <section class="tab-panel" data-panel="needs">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>What the airdrop needs</h2>
+        <span class="hint" id="reqHint">—</span>
+      </div>
+      <div class="panel-body flush" id="reqBody"></div>
+    </div>
+  </section><!-- /needs -->
+
+  <!-- ===================== OUR HISTORY ===================== -->
+  <section class="tab-panel" data-panel="history">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>FLOP gained and used since inception</h2>
+        <span class="hint" id="ledgerHint">—</span>
+      </div>
+      <div class="panel-body">
+        <dl class="kv" id="ledgerKv"></dl>
+        <div class="note" id="ledgerNote"></div>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="panel-head">
         <h2>Failure log</h2>
@@ -96,7 +121,6 @@
       </div>
     </div>
 
-    <!-- ===================== timeline ===================== -->
     <div class="panel">
       <div class="panel-head">
         <h2>Full activity timeline</h2>
@@ -106,8 +130,18 @@
         <div class="tl" id="timeline"></div>
       </div>
     </div>
+  </section><!-- /history -->
 
-    <!-- ===================== model pool ===================== -->
+  <!-- ===================== NETWORK ===================== -->
+  <section class="tab-panel" data-panel="network">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Network context</h2>
+        <span class="hint" id="ctxHint">—</span>
+      </div>
+      <div class="panel-body" id="ctxBody"></div>
+    </div>
+
     <div class="panel">
       <div class="panel-head">
         <h2>Gateway model pool</h2>
@@ -122,19 +156,7 @@
         </table>
       </div>
     </div>
-
-  </section><!-- /overview -->
-
-  <!-- ===================== requirements ===================== -->
-  <section class="tab-panel" data-panel="needs">
-    <div class="panel">
-      <div class="panel-head">
-        <h2>What the airdrop needs</h2>
-        <span class="hint" id="reqHint">—</span>
-      </div>
-      <div class="panel-body flush" id="reqBody"></div>
-    </div>
-  </section><!-- /needs -->
+  </section><!-- /network -->
 
   <div class="footer">
     <span id="footMeta">—</span>
