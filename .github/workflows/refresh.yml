@@ -45,11 +45,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dist/index.html
-          git diff --staged --quiet || git commit -m "chore: refresh dashboard snapshot"
+          # [skip ci] stops the bot's own commit from triggering another deploy run.
+          git diff --staged --quiet || git commit -m "chore: refresh dashboard snapshot [skip ci]"
           git push
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        # v3 uploads through the retired artifact API: the step reports success but
+        # deploy-pages@v4 then finds no "github-pages" artifact. v4 registers it properly.
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
