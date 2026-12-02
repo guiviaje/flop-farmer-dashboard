@@ -334,6 +334,18 @@
       "recovery": "Watcher v6 moves the queue gate from 20 to 24, so the next dip into the 23-24 window is spent on a real attempt instead of being skipped. The 45-minute spacing between signed attempts is unchanged.",
       "status": "watch",
       "lesson": "Measure the signal before gating on it: four hours of sampling showed the queue reaches 23-24 twice an hour-scale, which is exactly the band my previous gate of 20 was throwing away."
+    },
+    {
+      "at": "2026-12-02T18:36:00Z",
+      "atHkt": "2026-12-03 02:36 HKT",
+      "kind": "watch",
+      "outcome": "no_change",
+      "label": "Quiet hour; the faucet backlog is growing, not draining",
+      "cause": "Official channels are unchanged since the 16:40 HKT roadmap post on 2 December and the community search returned the same third-party guides. The faucet queue has moved the wrong way overnight: since watcher v6 started it has ranged 27-64, including two samples at 64, and its floor of 23-24 has not been revisited. All three refusals so far happened at 25 or above, so the queue is the only thing standing between us and the grant.",
+      "impact": "No attempt, nothing paid, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 618,587, 14 peers, gateway ok, genesis re-verified at block zero, faucet open with 56 pending grants and 369,459 of the 11,000,000 daily cap used.",
+      "recovery": "Watcher v6 keeps polling for free and fires in the 23-24 band, at most one signed attempt every 45 minutes. If the backlog keeps growing, the right move is to let the queue drain rather than to spend the gap on attempts that cannot succeed.",
+      "status": "watch",
+      "lesson": "A queue that is rising is not a queue that is about to open: the 23-24 window that the refusals pointed to has not come back, so patience beats spending the retry gap."
     }
   ],
   "derived": {
