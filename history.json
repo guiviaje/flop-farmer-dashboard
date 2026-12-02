@@ -394,6 +394,18 @@
       "recovery": "The watcher keeps attempting every 45 minutes until its 12-hour budget ends around 16:40 HKT; the monitoring watch itself continues hourly to 05:35 HKT on 4 December.",
       "status": "blocked",
       "lesson": "A steady stream of identical, free refusals is a capacity signal, not a fault in our request: nothing about signing, nonce or timing has changed, so there is nothing to tune."
+    },
+    {
+      "at": "2026-12-02T23:36:00Z",
+      "atHkt": "2026-12-03 07:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "New CryptoHayes essay, but nothing FLOP-related; faucet still full",
+      "cause": "Watcher v7 attempted at 06:52 HKT and was refused 503 faucet_busy again - the seventh app-level refusal in a row. One new post appeared on a monitored account: CryptoHayes published 'The Gospel According to Huang' at 07:14 HKT, a general essay on crypto risk into year end. It says nothing about FLOP, and the community search returned the same third-party guides.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 636,184, 10 peers, gateway ok, genesis re-verified at block zero, faucet open with 56 pending grants and 458,569 of the 11,000,000 daily cap used.",
+      "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT; the monitoring watch continues hourly to 05:35 HKT on 4 December.",
+      "status": "blocked",
+      "lesson": "A monitored account posting is not a monitored topic posting: judge new posts by whether they say anything about FLOP, not by whether the account that wrote them is on the list."
     }
   ],
   "derived": {
