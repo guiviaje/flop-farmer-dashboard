@@ -49,6 +49,18 @@
       "result": "refused",
       "reason": "faucet_busy - queue 28 pending, request did not reach the faucet",
       "paid": false
+    },
+    {
+      "atHkt": "2026-12-03 03:44 HKT",
+      "result": "refused",
+      "reason": "faucet_busy - queue 17 pending, still refused: pendingGrants does not gate admission",
+      "paid": false
+    },
+    {
+      "atHkt": "2026-12-03 04:37 HKT",
+      "result": "refused",
+      "reason": "faucet_busy - queue 57 pending, watcher v7 now attempts on a fixed 45-minute cadence",
+      "paid": false
     }
   ],
   "claimPool": "refill",

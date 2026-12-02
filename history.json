@@ -358,6 +358,18 @@
       "recovery": "Watcher v6 keeps polling for free and fires in the 23-24 band, one signed attempt per 45 minutes at most. Two hours of the 48-hour watch remain; the schedule is disabled automatically at 05:35 HKT on 4 December.",
       "status": "watch",
       "lesson": "The window the refusals implied has not come back in two hours of sampling, so the earlier 23-24 reading was a trough rather than the admission floor; treat a measured threshold as a hypothesis until a claim actually clears it."
+    },
+    {
+      "at": "2026-12-02T20:36:00Z",
+      "atHkt": "2026-12-03 04:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "My queue-threshold theory was wrong; the watcher now attempts on a fixed cadence",
+      "cause": "Watcher v6 fired at 03:44 HKT when pendingGrants dipped to 17 - far below every queue at which the faucet had refused - and the faucet refused again with the same 'The claim queue is full. This attempt did not reach the faucet.' body. So pendingGrants does not measure the admission queue, and no threshold on it can predict success. The 04:37 HKT attempt, with 57 pending, was refused the same way.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Four refusals now, all at the app level, all free. Chain head 625,679, 21 peers, gateway ok, genesis re-verified at block zero, faucet open with 56 pending grants and 407,851 of the 11,000,000 daily cap used. Official channels are unchanged since the 16:40 HKT roadmap post on 2 December.",
+      "recovery": "Watcher v7 drops the queue gate entirely and attempts every 45 minutes instead. A faucet_busy refusal pays nothing and does not spend the nonce, so a gate could only cost us the window; the queue is still polled and logged for the record.",
+      "status": "blocked",
+      "lesson": "Do not gate on a signal you have not validated against an outcome: pendingGrants looked like the admission threshold and even fitted the refusals, until a low reading proved it was the wrong metric."
     }
   ],
   "derived": {
