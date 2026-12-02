@@ -370,6 +370,18 @@
       "recovery": "Watcher v7 drops the queue gate entirely and attempts every 45 minutes instead. A faucet_busy refusal pays nothing and does not spend the nonce, so a gate could only cost us the window; the queue is still polled and logged for the record.",
       "status": "blocked",
       "lesson": "Do not gate on a signal you have not validated against an outcome: pendingGrants looked like the admission threshold and even fitted the refusals, until a low reading proved it was the wrong metric."
+    },
+    {
+      "at": "2026-12-02T21:36:00Z",
+      "atHkt": "2026-12-03 05:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "Fixed-cadence retrying confirmed; still no grant",
+      "cause": "Watcher v7 attempted at 05:22 HKT on its 45-minute cadence and was refused 503 faucet_busy again, as every attempt since the Cloudflare block lifted has been. Nothing is wrong with the request: the faucet reaches it and refuses on its own queue. Official channels are unchanged since the 16:40 HKT roadmap post on 2 December, and the community search returned the same third-party guides.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9 - the fifth app-level refusal in a row and still free. Chain head 629,184, 13 peers, gateway ok, genesis re-verified at block zero, faucet open with 57 pending grants and 425,273 of the 11,000,000 daily cap used.",
+      "recovery": "The watcher keeps attempting every 45 minutes until its 12-hour budget runs out. The 48-hour monitoring watch itself runs to 05:35 HKT on 4 December, so both continue in parallel.",
+      "status": "blocked",
+      "lesson": "A refusal that keeps arriving from the far side of a working request is a capacity problem, not a bug: the request is well-formed, the signature is valid and the faucet is simply full."
     }
   ],
   "derived": {
