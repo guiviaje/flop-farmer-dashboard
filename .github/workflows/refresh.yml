@@ -56,12 +56,13 @@ jobs:
         with:
           path: dist
 
+      # The artifact metadata API is intermittently flaky on this repo: the upload step
+      # reports success but the first deploy attempt then finds no "github-pages" artifact.
+      # The retry recovers it, so the page never stays a run behind.
       - name: Deploy to GitHub Pages
+        continue-on-error: true
         uses: actions/deploy-pages@v4
 
-      # The artifact metadata API is intermittently flaky on this repo: the upload step
-      # reports success but the deploy step then finds no "github-pages" artifact.
-      # One retry recovers it, so the page never stays a run behind.
       - name: Deploy to GitHub Pages (retry)
-        if: failure()
+        if: always()
         uses: actions/deploy-pages@v4
