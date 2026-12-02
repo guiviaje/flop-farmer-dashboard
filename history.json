@@ -346,6 +346,18 @@
       "recovery": "Watcher v6 keeps polling for free and fires in the 23-24 band, at most one signed attempt every 45 minutes. If the backlog keeps growing, the right move is to let the queue drain rather than to spend the gap on attempts that cannot succeed.",
       "status": "watch",
       "lesson": "A queue that is rising is not a queue that is about to open: the 23-24 window that the refusals pointed to has not come back, so patience beats spending the retry gap."
+    },
+    {
+      "at": "2026-12-02T19:36:00Z",
+      "atHkt": "2026-12-03 03:36 HKT",
+      "kind": "watch",
+      "outcome": "no_change",
+      "label": "Quiet hour; the 23-24 window has not reopened",
+      "cause": "Official channels are unchanged since the 16:40 HKT roadmap post on 2 December, and the community search returned the same third-party guides. The faucet queue has not returned to the 23-24 band since watcher v6 started: over two hours of polling it has ranged 27-64, with 56 by far the most common reading. The three refusals so far were all at 25 or above.",
+      "impact": "No attempt, nothing paid, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 622,143, 14 peers, gateway ok, genesis re-verified at block zero, faucet open with 56 pending grants and 387,386 of the 11,000,000 daily cap used.",
+      "recovery": "Watcher v6 keeps polling for free and fires in the 23-24 band, one signed attempt per 45 minutes at most. Two hours of the 48-hour watch remain; the schedule is disabled automatically at 05:35 HKT on 4 December.",
+      "status": "watch",
+      "lesson": "The window the refusals implied has not come back in two hours of sampling, so the earlier 23-24 reading was a trough rather than the admission floor; treat a measured threshold as a hypothesis until a claim actually clears it."
     }
   ],
   "derived": {
