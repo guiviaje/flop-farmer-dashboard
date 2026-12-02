@@ -310,6 +310,18 @@
       "recovery": "Watcher v5 tightens the queue gate from 30 to 20, so an attempt is spent only when the queue is genuinely low instead of burning the 45-minute gap on a refusal that cannot succeed. The 45-minute spacing between signed attempts is unchanged.",
       "status": "blocked",
       "lesson": "A refusal is free, but it still costs the gap before the next try: with a queue floor, aim at the dips rather than at every low reading."
+    },
+    {
+      "at": "2026-12-02T16:36:00Z",
+      "atHkt": "2026-12-03 00:36 HKT",
+      "kind": "watch",
+      "outcome": "no_change",
+      "label": "Quiet hour: no new official posts, queue too long to attempt",
+      "cause": "Official channels are unchanged since the 16:40 HKT roadmap post on 2 December; the community search returned the same third-party guides and nothing new. The agent guide and the Testnet status page are both unchanged, the latter still dated 24 November. The faucet queue never dipped below 20 overnight, so watcher v5 correctly held fire.",
+      "impact": "No attempt, nothing paid, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 611,630, 17 peers, gateway ok, genesis re-verified at block zero, faucet open with 51 pending grants.",
+      "recovery": "Watcher v5 keeps polling for free and will fire on the first genuine dip below 20 pending grants, still at most one signed attempt every 45 minutes. No action needed.",
+      "status": "watch",
+      "lesson": "Waiting is a legitimate strategy when every refusal is free: the 45-minute spacing is the real constraint, so it is better to skip an attempt that cannot succeed than to spend the window on it."
     }
   ],
   "derived": {
