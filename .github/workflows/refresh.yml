@@ -1,0 +1,54 @@
+name: Refresh dashboard snapshot
+
+# The published page is a static build that embeds a fresh snapshot of the
+# chain, the faucet lanes, the gateway and our own FLOP ledger. This workflow
+# rebuilds that snapshot on a schedule and publishes it to GitHub Pages.
+#
+# No secrets are needed: every read is public network data.
+
+on:
+  schedule:
+    - cron: '17 * * * *'      # every hour, off the :00 spike
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build snapshot
+        env:
+          FLOP_ONCE: '1'
+        run: node server.cjs
+
+      - name: Commit refreshed snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/index.html
+          git diff --staged --quiet || git commit -m "chore: refresh dashboard snapshot"
+          git push
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
+        with:
+          path: dist

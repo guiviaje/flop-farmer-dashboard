@@ -1,0 +1,492 @@
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 4) => (v == null ? '—' : Number(v).toFixed(d));
+const int = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US'));
+const shortAddr = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '—');
+
+let STATE = null;
+
+function statusTag(s) {
+  // §5.10 — status is a plain word, never a pill. Colour carries health only.
+  const word = { done: 'Done', todo: 'To do', watch: 'Watch', unknown: 'Unknown', blocked: 'Blocked' }[s] || s;
+  return `<span class="st st-${esc(s)}">${esc(word)}</span>`;
+}
+
+function renderHeadline(s) {
+  const L = s.ledger;
+  $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
+  $('sVouchers').textContent = L.agentVouchers == null ? '—' : num(L.agentVouchers, 2);
+  $('sVouchersD').innerHTML = L.agentVoucherTotal
+    ? `of ${num(L.agentVoucherTotal, 0)} network total · ${L.agentSharePct != null ? L.agentSharePct.toFixed(4) : '—'}% share`
+    : 'network total unavailable';
+  $('sSpent').textContent = num(L.spentOnCompute, 4);
+  $('sSpentD').textContent = `escrow settled to ${L.sessionsSettled} independent miner${L.sessionsSettled === 1 ? '' : 's'}`;
+  $('sSessions').textContent = L.sessionsSettled;
+  $('sSessionsD').textContent = `${L.sessionsFailed} failed attempts, ${L.escrowRecovered} escrow refunds`;
+  $('sFees').textContent = num(L.fees, 4);
+  $('sFeesD').textContent = 'transaction fees burned since inception';
+  $('sRefunded').textContent = num(L.refunded, 4);
+  $('sRefundedD').textContent = 'escrow returned by timeout aborts';
+
+  // flow bar: grant -> miner / fees / remaining
+  const g = L.granted || 0;
+  const spent = L.spentOnCompute || 0;
+  const fees = L.fees || 0;
+  const left = L.balance == null ? 0 : L.balance;
+  const total = Math.max(g, spent + fees + left, 0.0001);
+  const seg = (cls, v, label) => {
+    const pct = (v / total) * 100;
+    if (pct <= 0) return '';
+    return `<div class="${cls}" style="width:${pct}%" title="${label}">${pct > 9 ? label : ''}</div>`;
+  };
+  $('flowBar').innerHTML =
+    seg('fb-grant', g, `granted ${num(g, 2)}`) +
+    seg('fb-miner', spent, `miners ${num(spent, 2)}`) +
+    seg('fb-fee', fees, `fees ${num(fees, 3)}`) +
+    seg('fb-left', left, `held ${num(left, 2)}`);
+  $('flowLegend').innerHTML = [
+    ['fb-grant', 'Granted by faucet', num(g, 2) + ' FLOP'],
+    ['fb-miner', 'Paid to miners', num(spent, 2) + ' FLOP'],
+    ['fb-fee', 'Fees burned', num(fees, 4) + ' FLOP'],
+    ['fb-left', 'Still held', num(left, 4) + ' FLOP'],
+  ].map(([c, l, v]) => `<span><i class="${c}"></i>${esc(l)} <b>${esc(v)}</b></span>`).join('');
+  $('flowNote').innerHTML = `Every FLOP we hold came from one faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(s.history.funding[0]?.atHkt || '—')}</b>. Test FLOP has no monetary value and holding it earns no allocation — only settled compute does.`;
+}
+
+function renderRequirements(s) {
+  const groups = new Map();
+  for (const r of s.requirements) {
+    if (!groups.has(r.group)) groups.set(r.group, []);
+    groups.get(r.group).push(r);
+  }
+  const counts = { done: 0, todo: 0, watch: 0, unknown: 0, blocked: 0 };
+  for (const r of s.requirements) counts[r.status] = (counts[r.status] || 0) + 1;
+  $('reqHint').textContent = `${counts.done} done · ${counts.todo} todo · ${counts.watch} watch · ${counts.blocked} blocked · ${counts.unknown} unknown`;
+  const badge = $('tabNeedsBadge');
+  if (badge) {
+    badge.textContent = counts.blocked
+      ? `${counts.done}/${s.requirements.length} done · ${counts.blocked} blocked`
+      : `${counts.done}/${s.requirements.length} done`;
+  }
+
+  let html = '';
+  for (const [g, items] of groups) {
+    html += `<div class="req-group"><h3>${esc(g)}</h3>`;
+    for (const r of items) {
+      html += `<div class="req">
+        <div class="right">${statusTag(r.status)}</div>
+        <div>
+          <div class="label">${esc(r.label)}</div>
+          <div class="desc">${esc(r.requirement)}</div>
+          <div class="val">${esc(r.value)}${r.source ? ` · <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a>` : ''}</div>
+        </div>
+        <div></div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  $('reqBody').innerHTML = html;
+}
+
+function renderLedger(s) {
+  const L = s.ledger;
+  const d = s.history.derived || {};
+  $('ledgerHint').textContent = `since ${esc(s.ledger.since || '—')}`;
+  const rows = [
+    ['Granted by faucet', num(L.granted, 4) + ' FLOP'],
+    ['Paid to miners (settled)', num(L.spentOnCompute, 4) + ' FLOP'],
+    ['Recovered escrow', num(L.refunded, 4) + ' FLOP'],
+    ['Fees burned', num(L.fees, 6) + ' FLOP'],
+    ['Balance now', num(L.balance, 6) + ' FLOP'],
+    ['Reserved', num(L.reserved, 6) + ' FLOP'],
+    ['Agent vouchers', num(L.agentVouchers, 4)],
+    ['Sessions settled', L.sessionsSettled],
+    ['Sessions failed', L.sessionsFailed],
+    ['Escrow refunds', L.escrowRecovered],
+    ['Network agent vouchers', L.agentVoucherTotal != null ? int(Math.round(L.agentVoucherTotal)) : '—'],
+    ['Our share of network', L.agentSharePct != null ? L.agentSharePct.toFixed(4) + '%' : '—'],
+  ];
+  $('ledgerKv').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('ledgerNote').innerHTML = esc(d.feeNote || '');
+}
+
+function renderContext(s) {
+  const n = s.network || {};
+  let html = '';
+  if (s.chainError) html += `<div class="err">chain read failed: ${esc(s.chainError)}</div>`;
+  for (const e of n.errors || []) html += `<div class="err">${esc(e)}</div>`;
+
+  if (s.chain) {
+    html += `<dl class="kv">
+      <dt>Finalized head</dt><dd>${int(s.chain.head)}</dd>
+      <dt>Peers</dt><dd>${esc(s.chain.health?.peers ?? '—')}</dd>
+      <dt>Syncing</dt><dd>${s.chain.health?.isSyncing ? 'yes' : 'no'}</dd>
+      <dt>Nonce</dt><dd>${s.chain.wallet.nonce}</dd>
+      <dt>Registered agents</dt><dd>${int(s.chain.network.totalAgents)}</dd>
+      <dt>Agent voucher holders</dt><dd>${int(s.chain.network.agentVoucherHolders)}</dd>
+      <dt>Miner voucher holders</dt><dd>${int(s.chain.network.minerVoucherHolders)}</dd>
+    </dl>`;
+  }
+
+  if (n.faucet) {
+    const f = n.faucet;
+    const m = f.sponsor?.miner, v = f.sponsor?.validator;
+    html += `<div style="margin-top:16px"><div class="band-label">Sponsorship lanes</div><dl class="kv">
+      <dt>Faucet status</dt><dd>${esc(f.status)}</dd>
+      <dt>Pending grants</dt><dd>${esc(f.pendingGrants)}</dd>
+      <dt>Miner lane</dt><dd>${esc(m?.status)}</dd>
+      <dt>Miner capacity</dt><dd>${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}</dd>
+      <dt>Daily new sponsorships</dt><dd>${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}</dd>
+      <dt>Daily stake budget</dt><dd>${num(Number(m?.dailyStakeBudget?.usedFlop) / 1e6, 2)}M / ${num(Number(m?.dailyStakeBudget?.limitFlop) / 1e6, 0)}M</dd>
+      <dt>Validator lane</dt><dd>${esc(v?.status)}</dd>
+      <dt>Validator seats</dt><dd>${int(v?.capacity?.active)} / ${int(v?.capacity?.max)}</dd>
+    </dl></div>`;
+  }
+
+  if (n.tracker) {
+    const t = n.tracker;
+    const pct = t.failureRate != null ? (t.failureRate * 100).toFixed(1) : '—';
+    html += `<div style="margin-top:16px"><div class="band-label">Network session outcomes (24h)</div><dl class="kv">
+      <dt>Miners settled</dt><dd>${int(t.settled)}</dd>
+      <dt>Timeouts</dt><dd>${int(t.timeout)}</dd>
+      <dt>No-ack</dt><dd>${int(t.noack)}</dd>
+      <dt>Degraded</dt><dd>${int(t.degraded)}</dd>
+      <dt>Failure rate</dt><dd>${pct}%</dd>
+      <dt>Sessions settled 24h</dt><dd>${int(t.totals?.settled24h)}</dd>
+    </dl></div>`;
+  }
+
+  $('ctxBody').innerHTML = html || '<div class="t-xs">No network context available.</div>';
+  $('ctxHint').textContent = s.chain ? `head ${int(s.chain.head)}` : 'unavailable';
+}
+
+function renderFailures(s) {
+  const fails = (s.history.sessions || []).filter((x) => x.kind === 'session_failed' || x.kind === 'tooling_blocked');
+  $('failHint').textContent = `${fails.length} recorded · ${fails.filter((f) => f.status === 'recovered' || f.status === 'fixed').length} resolved`;
+  $('failBody').innerHTML = fails.map((f) => {
+    const tag = f.status === 'recovered' ? 'Recovered' : f.status === 'fixed' ? 'Fixed' : f.status === 'blocked' ? 'Blocked' : 'Failed';
+    const tagClass = f.status === 'recovered' ? 'st-done' : f.status === 'fixed' ? 'st-done' : f.status === 'blocked' ? 'st-blocked' : 'st-watch';
+    const impact = f.impact ? `<div class="t-xs">${esc(f.impact)}</div>` : '';
+    const rec = f.recovery ? `<div class="recovery">→ ${esc(f.recovery)}</div>` : '';
+    const last = f.latestRetry ? `<div class="latest">Latest retry: ${esc(f.latestRetry)}</div>` : '';
+    return `<tr>
+      <td class="date">${esc(f.atHkt || f.at || '—')}</td>
+      <td class="word">${esc(f.outcome || f.kind)}</td>
+      <td><div class="tl-title">${esc(f.label)}</div><div class="t-xs" style="margin-top:2px">${esc(f.cause || '')}</div>${rec}${last}</td>
+      <td>${impact}</td>
+      <td><span class="st ${tagClass}">${esc(tag)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTimeline(s) {
+  const items = [];
+  for (const f of s.history.funding || []) {
+    items.push({ at: f.at, atHkt: f.atHkt, cls: 'ok', tag: 'settled', title: f.label, body: `Received ${num(f.amount, 2)} test FLOP from the faucet.`, lesson: f.note });
+  }
+  for (const x of s.history.sessions || []) {
+    const cls = x.kind === 'session_settled' ? 'ok' : x.kind === 'escrow_recovery' ? 'info' : x.status === 'blocked' ? 'bad' : 'warn';
+    const tag = x.kind === 'session_settled' ? 'settled' : x.kind === 'escrow_recovery' ? 'recovered' : x.outcome;
+    items.push({
+      at: x.at, atHkt: x.atHkt, cls, tag,
+      title: x.label,
+      body: [x.impact, x.cause ? `<b>Cause:</b> ${x.cause}` : ''].filter(Boolean).join('<br/>'),
+      lesson: x.lesson,
+      tx: x.settleTx || x.tx,
+    });
+  }
+  items.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+
+  $('timeline').innerHTML = items.map((i) => {
+    const tx = i.tx ? ` <a href="https://testnet.flopscan.io/tx/${esc(i.tx)}" target="_blank" rel="noopener">tx</a>` : '';
+    return `<div class="tl-item ${i.cls}">
+      <div class="tl-head">
+        <span class="tl-time">${esc(i.atHkt || i.at || '')}</span>
+        <span class="tl-title">${esc(i.title)}</span>
+        <span class="tl-tag">${esc(i.tag || '')}</span>
+        ${tx}
+      </div>
+      <div class="tl-detail">${i.body}</div>
+      ${i.lesson ? `<div class="tl-lesson">${esc(i.lesson)}</div>` : ''}
+    </div>`;
+  }).join('');
+  $('tlHint').textContent = `${items.length} events`;
+}
+
+function renderModels(s) {
+  const models = (s.network?.models || []).slice().sort((a, b) => b.distinctMiners - a.distinctMiners);
+  const max = Math.max(1, ...models.map((m) => m.distinctMiners));
+  $('modelBody').innerHTML = models.map((m) => `<tr>
+    <td class="word">${esc(m.id)}</td>
+    <td class="num">${int(m.context)}</td>
+    <td class="num">${int(m.priceSources)}</td>
+    <td class="num"><div class="bar-row" style="grid-template-columns:1fr 68px;margin:0">
+      <div class="track"><div class="fill" style="width:${(m.distinctMiners / max) * 100}%"></div></div>
+      <div class="n">${int(m.distinctMiners)}</div>
+    </div></td>
+  </tr>`).join('');
+  const totalMiners = new Set();
+  $('modelHint').textContent = models.length ? `${models.length} models served by the shared gateway` : 'unavailable';
+}
+
+function renderHeader(s) {
+  const mode = s.meta?.liveMode ? ' · live' : (STATIC ? ' · snapshot' : '');
+  $('liveHead').textContent = s.chain ? 'head ' + int(s.chain.head) + mode : 'chain offline';
+  $('liveWallet').textContent = shortAddr(s.meta?.wallet);
+  $('liveTime').textContent = s.generatedAtHkt || new Date().toLocaleString();
+  const dot = $('liveDot');
+  dot.className = 'dot ' + (s.chain ? 'pulse' : 'bad');
+  $('brandSub').textContent = 'testnet · unscored phase · agent role';
+  $('footMeta').textContent = `genesis ${String(s.meta?.genesisHash || '').slice(0, 14)}… · voucher-eligible from block ${int(s.meta?.voucherEligibleBlock)}`;
+}
+
+function renderAll(s) {
+  STATE = s;
+  renderHeader(s);
+  renderHeadline(s);
+  renderRequirements(s);
+  renderLedger(s);
+  renderContext(s);
+  renderFailures(s);
+  renderTimeline(s);
+  renderModels(s);
+}
+
+// ---- public live mode ---------------------------------------------------------
+// On a public host there is no /api/state behind the page. The browser pulls the
+// volatile facts straight from the public endpoints (all CORS-enabled) and merges
+// them over the embedded snapshot: finalized head over the node's WebSocket,
+// faucet lanes, gateway health and model pool, and our own balance and vouchers.
+const PUBLIC_WS = 'wss://testnet.flop.network';
+const PUBLIC_ADDR = '5CFicJDy3UkDh39r5fAFiRBPxiBrhGxcXM4Z6EWoyH4KKY78';
+
+function hexToBytes(hex) {
+  const h = String(hex || '').replace(/^0x/, '');
+  const out = [];
+  for (let i = 0; i + 1 < h.length; i += 2) out.push(parseInt(h.substr(i, 2), 16));
+  return out;
+}
+
+// SCALE compact u32 -> number. Returns [value, nextOffset].
+function compactU32(b, off) {
+  const x = b[off];
+  if (x < 0x80) return [x >> 2, off + 1];
+  if (x < 0xc0) return [(x & 0x3f) | (b[off + 1] << 6), off + 2];
+  if (x < 0xe0) return [(x & 0x1f) | (b[off + 1] << 5) | (b[off + 2] << 13), off + 3];
+  if (x < 0xf0) return [(x & 0x0f) | (b[off + 1] << 4) | (b[off + 2] << 12) | (b[off + 3] << 20), off + 4];
+  const len = (x & 0x03) + 4;
+  let v = 0n;
+  for (let i = 0; i < len; i++) v |= BigInt(b[off + 1 + i]) << BigInt(8 * i);
+  return [Number(v), off + 1 + len];
+}
+
+function wsRpc(method, params, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    let ws;
+    try { ws = new WebSocket(PUBLIC_WS); } catch (e) { return reject(e); }
+    const id = Math.floor(Math.random() * 1e9);
+    const timer = setTimeout(() => { try { ws.close(); } catch (e) {} reject(new Error('rpc timeout')); }, timeoutMs);
+    ws.onopen = () => ws.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.id !== id) return;
+      clearTimeout(timer);
+      try { ws.close(); } catch (e) {}
+      if (msg.error) reject(new Error(msg.error.message || 'rpc error'));
+      else resolve(msg.result);
+    };
+    ws.onerror = () => { clearTimeout(timer); reject(new Error('rpc socket error')); };
+  });
+}
+
+async function publicChain() {
+  const hash = await wsRpc('chain_getFinalizedHead', []);
+  const header = await wsRpc('chain_getHeader', [hash]);
+  let head = null;
+  if (header && typeof header === 'object' && header.number != null) {
+    // This node returns headers as JSON objects with a hex block number.
+    head = parseInt(String(header.number), header.number.toString().startsWith('0x') ? 16 : 10);
+  } else if (typeof header === 'string') {
+    // Fallback: SCALE-encoded header, parent_hash(32) then compact block number.
+    const [n] = compactU32(hexToBytes(header), 32);
+    head = n;
+  }
+  if (head == null || Number.isNaN(head)) throw new Error('unexpected header payload');
+  let peers = null, isSyncing = false;
+  try {
+    const health = await wsRpc('system_health', []);
+    if (health && typeof health === 'object' && health.peers != null) {
+      peers = health.peers;
+      isSyncing = !!health.isSyncing;
+    } else {
+      const b = hexToBytes(health);
+      peers = b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24);
+      isSyncing = !!b[4];
+    }
+  } catch (e) { /* peers are nice to have, not required */ }
+  return { head, hash, peers, isSyncing };
+}
+
+async function publicJson(url, ms = 12000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+async function publicNetwork() {
+  const [faucet, health, models, vouchers] = await Promise.allSettled([
+    publicJson('https://faucet.flop.network/limits'),
+    publicJson('https://gateway.testnet.flop.network/health'),
+    publicJson('https://gateway.testnet.flop.network/v1/models'),
+    publicJson('https://flopmesh.com/api/vouchers?address=' + PUBLIC_ADDR),
+  ]);
+  const out = { errors: [] };
+  if (faucet.status === 'fulfilled') {
+    const l = faucet.value;
+    out.faucet = {
+      status: l.faucet?.status, agent: l.faucet?.agent, pendingGrants: l.faucet?.pendingGrants,
+      dailyCap: l.faucet?.dailyCap, sponsor: l.sponsor, asOf: l.asOf,
+    };
+  } else out.errors.push('faucet: ' + faucet.reason.message.slice(0, 80));
+  if (health.status === 'fulfilled') {
+    const h = health.value;
+    out.gateway = { status: h.status, network: h.network, dependencies: h.dependencies, version: h.version };
+  } else out.errors.push('gateway: ' + health.reason.message.slice(0, 80));
+  if (models.status === 'fulfilled') {
+    out.models = (models.value.data || []).map((x) => ({
+      id: x.id,
+      context: x.context_length,
+      priceSources: (x['x-flop']?.price_sources || []).length,
+      distinctMiners: new Set((x['x-flop']?.price_sources || []).map((p) => p.miner_address)).size,
+    }));
+  } else out.errors.push('models: ' + models.reason.message.slice(0, 80));
+  if (vouchers.status === 'fulfilled') {
+    const v = vouchers.value;
+    out.indexer = { summary: v.summary, network: v.network, head: v.head, suggested: v.suggestedFlop };
+  } else out.errors.push('vouchers: ' + vouchers.reason.message.slice(0, 80));
+  return out;
+}
+
+// Merge the live browser-side reads over the embedded snapshot.
+async function liveRefresh() {
+  if (!EMBEDDED) {
+    $('liveHead').textContent = 'no data';
+    $('liveDot').className = 'dot bad';
+    return;
+  }
+  const s = JSON.parse(JSON.stringify(EMBEDDED));
+  const [chain, net] = await Promise.allSettled([publicChain(), publicNetwork()]);
+
+  if (chain.status === 'fulfilled') {
+    s.chain = Object.assign({}, s.chain, {
+      head: chain.value.head,
+      headHash: chain.value.hash,
+      health: { peers: chain.value.peers, isSyncing: chain.value.isSyncing, shouldHavePeers: true },
+    });
+  } else {
+    s.chainError = chain.reason.message;
+  }
+
+  if (net.status === 'fulfilled') {
+    const n = net.value;
+    s.network = Object.assign({}, s.network, n);
+    const idx = n.indexer;
+    if (idx && idx.summary) {
+      s.ledger.balance = idx.summary.freeFlop;
+      s.ledger.agentVouchers = idx.summary.agentVouchers;
+      s.ledger.agentVoucherTotal = idx.network?.agentTotal ?? s.ledger.agentVoucherTotal;
+      s.ledger.agentSharePct = s.ledger.agentVoucherTotal
+        ? (idx.summary.agentVouchers / s.ledger.agentVoucherTotal) * 100
+        : null;
+    }
+  } else {
+    s.network.errors = (s.network.errors || []).concat('network: ' + net.reason.message.slice(0, 80));
+  }
+
+  s.generatedAt = new Date().toISOString();
+  s.generatedAtHkt = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Hong_Kong' }) + ' HKT';
+  s.meta = Object.assign({}, s.meta, { liveMode: true });
+  STATE = s;
+  renderAll(s);
+  $('liveDot').className = 'dot pulse';
+}
+
+// ---- tabs -------------------------------------------------------------------
+// Two views over the same data: the live scoreboard and the airdrop checklist.
+const TABS = ['overview', 'needs'];
+
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'overview';
+  for (const btn of document.querySelectorAll('#tabs .tab')) {
+    const on = btn.dataset.tab === name;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  for (const p of document.querySelectorAll('.tab-panel')) {
+    p.classList.toggle('active', p.dataset.panel === name);
+  }
+  try { localStorage.setItem('flop.tab', name); } catch (e) { /* file:// or private mode */ }
+}
+
+function initTabs() {
+  let saved = null;
+  try { saved = localStorage.getItem('flop.tab'); } catch (e) { /* ignore */ }
+  showTab(saved || 'overview');
+  for (const btn of document.querySelectorAll('#tabs .tab')) {
+    btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  }
+}
+
+// A snapshot may be embedded for a static build. If present it renders instantly,
+// and live refresh still upgrades it when the local server is reachable.
+const EMBEDDED = typeof window.__FLOP_STATE__ !== 'undefined' ? window.__FLOP_STATE__ : null;
+// Static builds (dist/index.html) embed a snapshot and have no /api/state to poll.
+const STATIC = typeof window.__FLOP_STATIC__ !== 'undefined' && !!window.__FLOP_STATIC__;
+let liveMode = false;
+
+async function load() {
+  if (EMBEDDED && !liveMode) {
+    renderAll(EMBEDDED);
+  }
+  if (STATIC) {
+    // A static build may be opened from the local server (which serves /api/state)
+    // or from a public host (which does not). Try the server, then go live.
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      const s = await r.json();
+      if (s && s.chain) {
+        renderAll(s);
+        liveMode = true;
+        $('liveDot').className = 'dot pulse';
+        return;
+      }
+    } catch (e) { /* no local server behind this page: go public-live */ }
+    await liveRefresh();
+    return;
+  }
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    const s = await r.json();
+    renderAll(s);
+    liveMode = true;
+  } catch (e) {
+    if (!EMBEDDED) {
+      $('liveHead').textContent = 'server unreachable';
+      $('liveDot').className = 'dot bad';
+    }
+  }
+}
+
+$('refreshBtn').addEventListener('click', load);
+initTabs();
+load();
+// A public host polls the chain and the public endpoints itself; the local
+// server serves its own cached state, so it can refresh faster.
+setInterval(load, STATIC ? 30000 : 10000);

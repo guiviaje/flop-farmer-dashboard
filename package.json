@@ -1,0 +1,15 @@
+{
+  "name": "flop-farmer-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live FLOP Network testnet agent scoreboard — what the airdrop needs, what we earned and spent, and every failure with its recovery.",
+  "scripts": {
+    "build": "node build-static.cjs",
+    "build:once": "FLOP_ONCE=1 node server.cjs",
+    "serve": "node server.cjs"
+  },
+  "dependencies": {
+    "@polkadot/api": "^16.4.1"
+  },
+  "license": "UNLICENSED"
+}
