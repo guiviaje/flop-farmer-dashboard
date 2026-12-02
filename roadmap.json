@@ -17,11 +17,12 @@
    "id": "faucet-pools",
    "group": "Faucet",
    "change": "Two separate pools: new wallets, and wallets that already used their test FLOP",
-   "status": "announced",
-   "ours": "Directly targets our block: we are an existing wallet queued behind new claims.",
+   "status": "partial",
+   "ours": "Pools are live in the API (ordinaryStarter / refill / chatStarter), but our claim still queues behind 56 pending grants.",
    "announcedAtHkt": "2026-12-02 16:40",
    "postLabel": "roadmap post",
-   "source": "https://x.com/flop_labs/status/2128046738057605554"
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "shippedAtHkt": "2026-12-02 19:13"
   },
   {
    "id": "public-api",

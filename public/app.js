@@ -64,6 +64,7 @@ function renderCost(s) {
     ['Our free balance', balance == null ? '—' : `${num(balance, 4)} FLOP`, ''],
     ['Turns we can afford', turns == null ? '—' : int(turns), turns != null && turns < 2 ? 'not enough for a multi-turn Agent run' : ''],
     ['Top-up owed by the faucet', top.expectedFlop ? `${top.expectedFlop} FLOP` : '—', pending != null ? `queue ${pending}` : ''],
+    ['Our claim pool', esc(f.claimPool || '—'), esc(f.claimPoolNote || '')],
     ['Our last claim', last ? esc(last.reason || 'refused') : '—', last ? `${esc(last.atHkt)} · nothing paid` : ''],
     ['FLOP Chat', chat.status ? esc(chat.build || '') : '—', chat.status ? esc(chat.status) : ''],
   ];
@@ -280,6 +281,12 @@ function renderContext(s) {
       laneRows.push(['Grants per IP / day', esc(f.perClient.ipGrantsPerDay)]);
       laneRows.push(['Grants per IP range / day', esc(f.perClient.ipRangeGrantsPerDay)]);
     }
+    if (f.pools) {
+      for (const [k, v] of Object.entries(f.pools)) {
+        const used = Number(v.usedFlop) / 1e6, limit = Number(v.limitFlop) / 1e6;
+        laneRows.push([`Pool · ${k}`, `${num(used, 2)}M / ${num(limit, 2)}M`]);
+      }
+    }
     laneRows.push(['Miner lane', esc(m?.status)]);
     laneRows.push(['Miner capacity', `${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}`]);
     laneRows.push(['New sponsorships', `${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}`]);
@@ -346,11 +353,11 @@ function renderRoadmap(s) {
 
   const rows = slice.map((r) => {
     const i = r.it;
-    const cls = i.status === 'shipped' ? 'shipped' : 'announced';
-    const word = i.status === 'shipped' ? 'Shipped' : 'Announced';
-    // the post time appears once, on the first row of its group; later rows
-    // only carry their own ship time
-    const when = r.anchor || (i.shippedAtHkt && i.shippedAtHkt !== r.group ? i.shippedAtHkt : '');
+    const cls = i.status === 'shipped' ? 'shipped' : (i.status === 'partial' ? 'watch' : 'announced');
+    const word = i.status === 'shipped' ? 'Shipped' : (i.status === 'partial' ? 'Partly live' : 'Announced');
+    // the post time appears once, on the first row of its group; a row with its
+    // own event time (shipped or observed) always shows that instead
+    const when = i.shippedAtHkt || r.anchor || '';
     return `<tr>
       <td><div class="word">${esc(i.change)}</div><div class="t-xs">${esc(i.group)}${i.source ? ` · <a href="${esc(i.source)}" target="_blank" rel="noopener">${esc(i.postLabel || 'post')}</a>` : ''}</div></td>
       <td class="when" style="width:132px">${when ? esc(when) : '<span class="t-xs">—</span>'}</td>
@@ -511,7 +518,9 @@ async function publicNetwork() {
     const l = faucet.value;
     out.faucet = {
       status: l.faucet?.status, agent: l.faucet?.agent, pendingGrants: l.faucet?.pendingGrants,
-      dailyCap: l.faucet?.dailyCap, perClient: l.faucet?.perClient, sponsor: l.sponsor, asOf: l.asOf,
+      dailyCap: l.faucet?.dailyCap, perClient: l.faucet?.perClient,
+      pools: l.faucet?.agent?.pools, minimumRefillSpendFlop: l.faucet?.agent?.minimumRefillSpendFlop,
+      sponsor: l.sponsor, asOf: l.asOf,
     };
   } else out.errors.push('faucet: ' + faucet.reason.message.slice(0, 80));
   if (health.status === 'fulfilled') {

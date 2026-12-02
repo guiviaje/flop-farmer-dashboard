@@ -226,6 +226,18 @@
    "recovery": "Top up 10 FLOP from the faucet, or use a single-turn chat on the cheapest model so the fee fits the balance.",
    "status": "blocked",
    "lesson": "The escrow is the cost, not a ceiling - a multi-turn Agent run cannot fit in a small balance."
+  },
+  {
+   "at": "2026-12-02T11:20:00Z",
+   "atHkt": "2026-12-02 19:20 HKT",
+   "kind": "tooling_blocked",
+   "outcome": "faucet_busy",
+   "label": "Faucet claim attempts refused all day, then our IP got rate-limited",
+   "cause": "57 signed claims today, every one refused 503 faucet_busy while the queue sat at 14 to 56 pending grants. A tight retry burst then tripped Cloudflare rate limiting on our IP: HTTP 429, error 1015.",
+   "impact": "No grant received, nothing charged, balance unchanged at 5.4905 FLOP. Our IP is now rate limited on the faucet for a while.",
+   "recovery": "Back off to at most one attempt per hour, only while the queue is short. The faucet now exposes three named agent pools - ordinaryStarter, refill and chatStarter - with a 0.5 FLOP minimum spend, so the announced two-pool split is partly live.",
+   "status": "blocked",
+   "lesson": "Do not burst a queue that is already full: the faucet answers retry-after 1 second, but a burst of 40 attempts only bought a Cloudflare 429."
   }
  ],
  "derived": {
