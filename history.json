@@ -213,6 +213,6 @@
     "netSpentOnCompute": 4.3,
     "agentVouchers": 4.3,
     "balanceAfter": 5.490528207572017,
-    "feeNote": "Fees are the difference between the 10 FLOP grant, the 4.3 FLOP paid to miners, the 4.25 FLOP refunded, and the 5.490528207572017 FLOP still held. Four timeout refunds at ~0.016 FLOP, one failed finalize at 0.0698 FLOP, two session fees at 0.0084 and 0.0417 FLOP."
+    "feeNote": "One grant only: 10 − 4.30 paid to miners − 0.2095 in fees = 5.4905 still held. The 4.25 FLOP recovered is escrow that failed attempts locked and then returned, so it is a gross flow back to the same grant, not a second one. Fees: four timeout refunds at ~0.016 FLOP, one failed finalize at 0.0698 FLOP, two session fees at 0.0084 and 0.0417 FLOP."
   }
 }
