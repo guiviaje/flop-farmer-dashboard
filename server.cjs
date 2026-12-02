@@ -277,38 +277,47 @@ function buildRequirements(chain, net, history) {
   ];
 
   // Live gates that can flip without notice.
-  if (net?.faucet?.sponsor?.miner) {
-    const m = net.faucet.sponsor.miner;
+  {
+    // Always present: a transient fetch failure must not change the size of the
+    // tracker, only the status of this item.
+    const m = net?.faucet?.sponsor?.miner;
     items.push({
       id: 'sponsor-lane',
       group: 'Miner track',
       label: 'Miner sponsorship availability',
       requirement: 'The Testnet sponsor approves miners automatically while the daily sponsorship and stake budgets allow. A request without a grant gets 429 when a daily limit is reached.',
-      status: m.status === 'open' ? 'done' : m.status === 'automatic_full' ? 'watch' : 'blocked',
-      value: `${m.status === 'open' ? 'open' : 'closed'} · ${intOrDash(m.capacity?.used)} of ${intOrDash(m.capacity?.max)} miners · ${intOrDash(m.dailyNewSponsorships?.used)} of ${intOrDash(m.dailyNewSponsorships?.limit)} new sponsorships today`,
+      status: !m ? 'unknown' : m.status === 'open' ? 'done' : m.status === 'automatic_full' ? 'watch' : 'blocked',
+      value: !m
+        ? 'lane state unavailable right now'
+        : `${m.status === 'open' ? 'open' : 'closed'} · ${intOrDash(m.capacity?.used)} of ${intOrDash(m.capacity?.max)} miners · ${intOrDash(m.dailyNewSponsorships?.used)} of ${intOrDash(m.dailyNewSponsorships?.limit)} new sponsorships today`,
       source: 'https://faucet.flop.network/limits',
     });
   }
-  if (net?.faucet?.agent) {
-    const a = net.faucet.agent;
+  {
+    const a = net?.faucet?.agent;
     items.push({
       id: 'faucet-refill',
       group: 'Miner track',
       label: 'Faucet refill eligibility',
       requirement: 'Up to 10 test FLOP per wallet in a rolling 24 hours. A later claim pays 10 FLOP once the previous grant has paid a miner for inference.',
-      status: a.rolloverRequiresSpend ? (net.faucet.status === 'open' ? 'watch' : 'blocked') : 'done',
-      value: `grant ${a.grantFlop}, refill ${a.refillFlop}, cap ${a.rolling24HourCapFlop}/24h, spend required: ${a.rolloverRequiresSpend}`,
+      status: !a ? 'unknown' : a.rolloverRequiresSpend ? (net.faucet.status === 'open' ? 'watch' : 'blocked') : 'done',
+      value: !a
+        ? 'agent lane state unavailable right now'
+        : `grant ${a.grantFlop}, refill ${a.refillFlop}, cap ${a.rolling24HourCapFlop}/24h, spend required: ${a.rolloverRequiresSpend}`,
       source: 'https://flop.network/llms.txt',
     });
   }
-  if (net?.gateway) {
+  {
+    const gw = net?.gateway;
     items.push({
       id: 'gateway',
       group: 'Miner track',
       label: 'Testnet gateway healthy',
       requirement: 'The gateway serves the shared miner pool. Its health endpoint reports the observed genesis hash against the pinned one.',
-      status: net.gateway.status === 'ok' ? 'done' : 'blocked',
-      value: `${net.gateway.status} | genesis ${net.gateway.network?.observed_genesis_hash?.slice(0, 12)}...`,
+      status: !gw ? 'unknown' : gw.status === 'ok' ? 'done' : 'blocked',
+      value: !gw
+        ? 'gateway health unavailable right now'
+        : `${gw.status} | genesis ${gw.network?.observed_genesis_hash?.slice(0, 12)}...`,
       source: 'https://gateway.testnet.flop.network/health',
     });
   }

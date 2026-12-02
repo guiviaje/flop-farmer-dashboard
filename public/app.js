@@ -29,32 +29,27 @@ function renderWallet(s) {
   $('sFeesD').textContent = 'burned since inception';
   $('walletHint').textContent = `since ${esc(s.ledger.since || '—')}`;
 
-  // flow: the grant on top, then where every FLOP of it went
+  // flow of four tiles: granted -> paid to miners -> fees burned -> still free
   const g = L.granted || 0;
   const spent = L.spentOnCompute || 0;
   const fees = L.fees || 0;
   const left = L.balance == null ? 0 : L.balance;
-  const total = Math.max(g, spent + fees + left, 0.0001);
-  const seg = (cls, v, label) => {
-    const pct = (v / total) * 100;
-    if (pct <= 0) return '';
-    return `<div class="${cls}" style="width:${pct}%" title="${label}">${pct > 9 ? label : ''}</div>`;
-  };
-  $('flowBar').innerHTML =
-    `<div class="flowbar-line"><div class="fb-grant" style="width:100%" title="granted ${num(g, 2)}">granted ${num(g, 2)}</div></div>` +
-    `<div class="flowbar-line">` +
-    seg('fb-miner', spent, `miners ${num(spent, 2)}`) +
-    seg('fb-fee', fees, `fees ${num(fees, 3)}`) +
-    seg('fb-left', left, `held ${num(left, 2)}`) +
-    `</div>`;
-  $('flowLegend').innerHTML = [
-    ['fb-grant', 'Granted by faucet', num(g, 2) + ' FLOP'],
-    ['fb-miner', 'Paid to miners', num(spent, 2) + ' FLOP'],
-    ['fb-fee', 'Fees burned', num(fees, 4) + ' FLOP'],
-    ['fb-left', 'Still free', num(left, 4) + ' FLOP'],
-  ].map(([c, l, v]) => `<span><i class="${c}"></i>${esc(l)} <b>${esc(v)}</b></span>`).join('');
-
   const grant = s.history.funding[0];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const gm = grant?.atHkt ? grant.atHkt.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+  const grantDay = gm ? `${gm[3]} ${MONTHS[Number(gm[2]) - 1]}` : '';
+  const sessions = L.sessionsSettled;
+  const tiles = [
+    { cls: 'src', k: 'Granted by faucet', v: num(g, 4), c: grantDay ? `${grantDay}, once` : 'once' },
+    { cls: 'mine', k: 'Paid to miners', v: num(spent, 4), c: `${sessions} session${sessions === 1 ? '' : 's'}` },
+    { cls: 'fee', k: 'Fees burned', v: num(fees, 4), c: g ? `${((fees / g) * 100).toFixed(1)}% of the grant` : 'burned' },
+    { cls: 'keep', k: 'Still free', v: num(left, 4), c: 'spendable' },
+  ];
+  $('flowChain').innerHTML = tiles.map((t, i) =>
+    (i ? '<div class="flow-arrow">→</div>' : '') +
+    `<div class="flow-tile ${t.cls}"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="c">${esc(t.c)}</div></div>`
+  ).join('');
+
   $('flowNote').innerHTML =
     `One faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(grant?.atHkt || '—')}</b> is the only FLOP we have ever received. ` +
     `Since then: <b>${num(spent, 2)}</b> settled to miners, <b>${num(fees, 4)}</b> burned in fees, <b>${num(left, 2)}</b> still free. ` +
