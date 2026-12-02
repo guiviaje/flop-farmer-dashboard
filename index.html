@@ -44,13 +44,13 @@
         <span class="hint" id="walletHint">—</span>
       </div>
       <div class="stats" id="headline">
-        <div class="stat"><div class="k">Balance</div><div class="v" id="sBalance">—</div><div class="d" id="sBalanceD">test FLOP, free</div></div>
+        <div class="stat"><div class="k">Balance</div><div class="v up" id="sBalance">—</div><div class="d" id="sBalanceD">test FLOP, free</div></div>
+        <div class="stat"><div class="k">Granted by faucet</div><div class="v blue" id="sGranted">—</div><div class="d" id="sGrantedD">—</div></div>
         <div class="stat"><div class="k">Agent vouchers</div><div class="v" id="sVouchers">—</div><div class="d" id="sVouchersD">—</div></div>
-        <div class="stat"><div class="k">Paid to miners</div><div class="v" id="sSpent">—</div><div class="d" id="sSpentD">—</div></div>
-        <div class="stat"><div class="k">Fees burned</div><div class="v" id="sFees">—</div><div class="d" id="sFeesD">—</div></div>
+        <div class="stat"><div class="k">Paid to miners</div><div class="v pink" id="sSpent">—</div><div class="d" id="sSpentD">—</div></div>
+        <div class="stat"><div class="k">Fees burned</div><div class="v down" id="sFees">—</div><div class="d" id="sFeesD">—</div></div>
       </div>
       <div class="panel-body">
-        <div class="flowchain" id="flowChain"></div>
         <div class="note" id="flowNote"></div>
       </div>
     </div>
@@ -71,6 +71,14 @@
         </div>
         <div class="panel-body" id="openBody"></div>
       </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Cost of a session</h2>
+        <span class="hint" id="costHint">—</span>
+      </div>
+      <div class="panel-body" id="costBody"></div>
     </div>
 
   </section><!-- /home -->
@@ -156,6 +164,21 @@
           <span class="hint" id="outcomeHint">—</span>
         </div>
         <div class="panel-body" id="outcomeBody"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Announced Testnet changes</h2>
+        <span class="hint" id="roadHint">—</span>
+      </div>
+      <div class="panel-body flush">
+        <table>
+          <thead>
+            <tr><th>Change</th><th class="num" style="width:110px">Status</th><th style="width:38%">Effect on us</th></tr>
+          </thead>
+          <tbody id="roadBody"></tbody>
+        </table>
       </div>
     </div>
 

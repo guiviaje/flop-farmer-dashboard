@@ -295,6 +295,8 @@ td.word { font-size: var(--fs-12); }
 .st { font-size: var(--fs-12); line-height: var(--lh-16); color: var(--t1); }
 .st-done { color: var(--up); }
 .st-watch { color: var(--caution); }
+.st-shipped { color: var(--up); }
+.st-announced { color: var(--caution); }
 .st-blocked, .st-todo { color: var(--down); }
 .st-unknown { color: var(--t2); }
 

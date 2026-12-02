@@ -16,8 +16,7 @@ function statusWord(s) {
 
 // ---------------------------------------------------------------- our wallet
 function renderWallet(s) {
-  const L = s.ledger;
-  $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
+  const L = s.ledger;  $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
   $('sBalanceD').textContent = 'test FLOP, free and spendable';
   $('sVouchers').textContent = L.agentVouchers == null ? '—' : num(L.agentVouchers, 2);
   $('sVouchersD').textContent = L.agentVoucherTotal
@@ -29,7 +28,7 @@ function renderWallet(s) {
   $('sFeesD').textContent = 'burned since inception';
   $('walletHint').textContent = `since ${esc(s.ledger.since || '—')}`;
 
-  // flow of four tiles: granted -> paid to miners -> fees burned -> still free
+  // grant → spend → fees → still free now reads as one coloured KPI row.
   const g = L.granted || 0;
   const spent = L.spentOnCompute || 0;
   const fees = L.fees || 0;
@@ -38,22 +37,43 @@ function renderWallet(s) {
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const gm = grant?.atHkt ? grant.atHkt.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
   const grantDay = gm ? `${gm[3]} ${MONTHS[Number(gm[2]) - 1]}` : '';
-  const sessions = L.sessionsSettled;
-  const tiles = [
-    { cls: 'src', k: 'Granted by faucet', v: num(g, 4), c: grantDay ? `${grantDay}, once` : 'once' },
-    { cls: 'mine', k: 'Paid to miners', v: num(spent, 4), c: `${sessions} session${sessions === 1 ? '' : 's'}` },
-    { cls: 'fee', k: 'Fees burned', v: num(fees, 4), c: g ? `${((fees / g) * 100).toFixed(1)}% of the grant` : 'burned' },
-    { cls: 'keep', k: 'Still free', v: num(left, 4), c: 'spendable' },
-  ];
-  $('flowChain').innerHTML = tiles.map((t, i) =>
-    (i ? '<div class="flow-arrow">→</div>' : '') +
-    `<div class="flow-tile ${t.cls}"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="c">${esc(t.c)}</div></div>`
-  ).join('');
+  $('sGranted').textContent = num(g, 4);
+  $('sGrantedD').textContent = grantDay ? `${grantDay}, once` : 'once';
 
   $('flowNote').innerHTML =
     `One faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(grant?.atHkt || '—')}</b> is the only FLOP we have ever received. ` +
     `Since then: <b>${num(spent, 2)}</b> settled to miners, <b>${num(fees, 4)}</b> burned in fees, <b>${num(left, 2)}</b> still free. ` +
     `Holding test FLOP earns nothing — only settled compute earns vouchers.`;
+}
+
+// -------------------------------------------------------------- cost of a session
+function renderCost(s) {
+  const cost = s.chain?.cost || {};
+  const f = s.funding || {};
+  const top = f.topUp || {};
+  const chat = f.chat || {};
+  const balance = s.ledger?.balance ?? null;
+  const perTurn = cost.auditFeePerTurnFlop ?? null;
+  const turns = perTurn && balance != null ? Math.floor(balance / perTurn) : null;
+  const pending = s.network?.faucet?.pendingGrants ?? null;
+  const claims = f.claims || [];
+  const last = claims[claims.length - 1];
+
+  const rows = [
+    ['Settlement fee per turn', perTurn == null ? '—' : `${num(perTurn, 4)} FLOP`, 'runtime constant'],
+    ['Our free balance', balance == null ? '—' : `${num(balance, 4)} FLOP`, ''],
+    ['Turns we can afford', turns == null ? '—' : int(turns), turns != null && turns < 2 ? 'not enough for a multi-turn Agent run' : ''],
+    ['Top-up owed by the faucet', top.expectedFlop ? `${top.expectedFlop} FLOP` : '—', pending != null ? `queue ${pending}` : ''],
+    ['Our last claim', last ? esc(last.reason || 'refused') : '—', last ? `${esc(last.atHkt)} · nothing paid` : ''],
+    ['FLOP Chat', chat.status ? esc(chat.build || '') : '—', chat.status ? esc(chat.status) : ''],
+  ];
+
+  $('costBody').innerHTML =
+    `<dl class="kv">${rows.map(([k, v, note]) =>
+      `<dt>${esc(k)}</dt><dd>${v}${note ? ` <span class="t-xs">${note}</span>` : ''}</dd>`).join('')}</dl>` +
+    (top.rule ? `<div class="note">${esc(top.rule)} <a href="${esc(top.source || '')}" target="_blank" rel="noopener">source</a></div>` : '') +
+    (chat.blocked ? `<div class="note">FLOP Chat is connected with our wallet. The Agent run was refused because the quoted session fee exceeds our balance - nothing was charged.</div>` : '');
+  $('costHint').textContent = perTurn != null ? `${num(perTurn, 4)} FLOP per turn` : 'fee model unavailable';
 }
 
 // -------------------------------------------------------------- latest run
@@ -256,6 +276,10 @@ function renderContext(s) {
     laneRows.push(['Faucet status', esc(f.status)]);
     laneRows.push(['Pending grants', esc(f.pendingGrants)]);
     laneRows.push(['Shared daily cap', `${int(Number(f.dailyCap?.usedFlop) / 1e6)}M / ${int(Number(f.dailyCap?.limitFlop) / 1e6)}M`]);
+    if (f.perClient) {
+      laneRows.push(['Grants per IP / day', esc(f.perClient.ipGrantsPerDay)]);
+      laneRows.push(['Grants per IP range / day', esc(f.perClient.ipRangeGrantsPerDay)]);
+    }
     laneRows.push(['Miner lane', esc(m?.status)]);
     laneRows.push(['Miner capacity', `${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}`]);
     laneRows.push(['New sponsorships', `${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}`]);
@@ -283,6 +307,27 @@ function renderContext(s) {
     ? `<div class="band-label dot-red"><i></i>Outcomes</div><dl class="kv">${outRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
     : '<div class="t-xs">No session outcome data.</div>';
   $('outcomeHint').textContent = n.tracker ? 'network wide' : 'unavailable';
+}
+
+function renderRoadmap(s) {
+  const rm = s.roadmap || {};
+  const items = rm.items || [];
+  if (!items.length) {
+    $('roadBody').innerHTML = '<div class="t-xs">No announced changes recorded.</div>';
+    $('roadHint').textContent = 'unavailable';
+    return;
+  }
+  const shipped = items.filter((i) => i.status === 'shipped').length;
+  $('roadHint').textContent = `${shipped} of ${items.length} shipped`;
+  $('roadBody').innerHTML = items.map((i) => {
+    const cls = i.status === 'shipped' ? 'shipped' : 'announced';
+    const word = i.status === 'shipped' ? 'Shipped' : 'Announced';
+    return `<tr>
+      <td><div class="word">${esc(i.change)}</div><div class="t-xs">${esc(i.group)}</div></td>
+      <td class="num" style="width:110px"><span class="st st-${cls}">${word}</span></td>
+      <td>${esc(i.ours || '')}</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderModels(s) {
@@ -322,6 +367,8 @@ function renderAll(s) {
   renderFailures(s);
   renderTimeline(s);
   renderContext(s);
+  renderRoadmap(s);
+  renderCost(s);
   renderModels(s);
 }
 
@@ -423,7 +470,7 @@ async function publicNetwork() {
     const l = faucet.value;
     out.faucet = {
       status: l.faucet?.status, agent: l.faucet?.agent, pendingGrants: l.faucet?.pendingGrants,
-      dailyCap: l.faucet?.dailyCap, sponsor: l.sponsor, asOf: l.asOf,
+      dailyCap: l.faucet?.dailyCap, perClient: l.faucet?.perClient, sponsor: l.sponsor, asOf: l.asOf,
     };
   } else out.errors.push('faucet: ' + faucet.reason.message.slice(0, 80));
   if (health.status === 'fulfilled') {

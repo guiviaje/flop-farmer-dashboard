@@ -48,6 +48,12 @@ function readHistory() {
   catch { return { sessions: [], funding: [], derived: {} }; }
 }
 
+// ---- static local files (roadmap, funding notes) ---------------------------------
+function readJson(name) {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8')); }
+  catch { return null; }
+}
+
 // ---- live chain ---------------------------------------------------------------
 let api = null;
 async function chainState() {
@@ -69,10 +75,24 @@ async function chainState() {
     try { rewards[k] = (await at.query.blockRewards[k]()).toString(); } catch { rewards[k] = null; }
   }
 
+  // settlement cost model, straight from the runtime constants
+  const cc = api.consts.computeChannel || {};
+  const fl = (v) => { try { return Number(BigInt(String(v))) / 1e18; } catch { return null; } };
+  const ppt = (v) => { try { return Number(v) / 10; } catch { return null; } }; // per-thousand -> percent
+  const cost = {
+    auditFeePerTurnFlop: cc.auditFeePerTurn != null ? fl(cc.auditFeePerTurn) : null,
+    basePerTurnFlop: cc.basePerTurn != null ? fl(cc.basePerTurn) : null,
+    escrowPerReservationSlotFlop: cc.escrowPerReservationSlot != null ? fl(cc.escrowPerReservationSlot) : null,
+    minerSharePct: cc.inferenceFeeMinerSharePpt != null ? ppt(cc.inferenceFeeMinerSharePpt) : null,
+    validatorSharePct: cc.inferenceFeeValidatorSharePpt != null ? ppt(cc.inferenceFeeValidatorSharePpt) : null,
+    maxSettlementTurns: cc.maxSettlementTurns != null ? Number(cc.maxSettlementTurns) : null,
+  };
+
   return {
     head: head.number.toNumber(),
     headHash: headHash.toHex(),
     health: await api.rpc.system.health(),
+    cost,
     wallet: {
       address: ME,
       freeFlop: f(sys.data.free),
@@ -108,6 +128,7 @@ async function networkContext() {
       agent: l.faucet?.agent,
       pendingGrants: l.faucet?.pendingGrants,
       dailyCap: l.faucet?.dailyCap,
+      perClient: l.faucet?.perClient,
       sponsor: l.sponsor,
       asOf: l.asOf,
     };
@@ -366,6 +387,8 @@ async function buildState() {
     chainError,
     ledger,
     network: net,
+    roadmap: readJson('roadmap.json'),
+    funding: readJson('funding.json'),
     requirements: buildRequirements(chain, net, history),
     history: {
       funding: history.funding || [],
