@@ -9,7 +9,9 @@
    "change": "Much higher daily limit",
    "status": "announced",
    "ours": "Would raise the shared cap we are queued behind (now 261k of 11M used).",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "faucet-pools",
@@ -17,7 +19,9 @@
    "change": "Two separate pools: new wallets, and wallets that already used their test FLOP",
    "status": "announced",
    "ours": "Directly targets our block: we are an existing wallet queued behind new claims.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "public-api",
@@ -25,7 +29,9 @@
    "change": "Free public inference API, unscored - miners earn for serving it, agents do not",
    "status": "announced",
    "ours": "Miner-side demand only; no voucher for us.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "chat-vouchers",
@@ -33,7 +39,9 @@
    "change": "FLOP Chat: passkey wallets earn Agent vouchers as you go",
    "status": "announced",
    "ours": "Our chat route. We are connected with the tracked wallet.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "broker-free",
@@ -41,7 +49,9 @@
    "change": "Free compute for brokers during Testnet",
    "status": "announced",
    "ours": "Only if we run a broker.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "larger-models",
@@ -49,7 +59,9 @@
    "change": "Larger models, so bigger GPUs have more to serve",
    "status": "announced",
    "ours": "Not relevant to the agent path.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "no-self-mining",
@@ -57,7 +69,9 @@
    "change": "No self-mining on Testnet: agents cannot send inference to a miner of their choice",
    "status": "announced",
    "ours": "Kills our plan to earn by paying our own miner. Testnet only; returns at mainnet.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "fixed-pricing",
@@ -65,7 +79,9 @@
    "change": "Fixed pricing - inference settles at the network's fixed price",
    "status": "announced",
    "ours": "Would make our session cost predictable instead of metered.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "miner-topup",
@@ -73,7 +89,9 @@
    "change": "Test FLOP top-up for active miners",
    "status": "announced",
    "ours": "Miner-side only.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "lower-fees",
@@ -81,7 +99,9 @@
    "change": "Lower settlement fees to follow",
    "status": "announced",
    "ours": "Would cut the 1 FLOP per-turn audit fee that blocks our chat session.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "node-upgrade",
@@ -90,7 +110,9 @@
    "status": "shipped",
    "ours": "Live since 2026-12-02 15:05 HKT: node 1.1.0-4dd8afa11b2, bundle .4.",
    "announcedAtHkt": "2026-12-02 15:05",
-   "shippedAtHkt": "2026-12-02 15:05"
+   "shippedAtHkt": "2026-12-02 15:05",
+   "postLabel": "node post",
+   "source": "https://x.com/flop_labs/status/2128022720738935216"
   },
   {
    "id": "miner-guide",
@@ -98,7 +120,9 @@
    "change": "Reference setup guide for miners",
    "status": "announced",
    "ours": "Only if we run a miner.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   },
   {
    "id": "more-hardware",
@@ -106,7 +130,9 @@
    "change": "Support for more hardware, starting with Mac and AMD",
    "status": "announced",
    "ours": "Would let a Mac serve inference.",
-   "announcedAtHkt": "2026-12-02 16:40"
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
   }
  ]
 }

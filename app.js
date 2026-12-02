@@ -309,6 +309,13 @@ function renderContext(s) {
   $('outcomeHint').textContent = n.tracker ? 'network wide' : 'unavailable';
 }
 
+// -------------------------------------------------------------- announced changes
+// The roadmap grows every time FLOP Labs ships something, so it is paged.
+// Each announcement post gets one timestamp, shown once on the first row of
+// that post's group - not repeated on every line.
+let roadPage = 0;
+const ROAD_PAGE = 8;
+
 function renderRoadmap(s) {
   const rm = s.roadmap || {};
   const items = rm.items || [];
@@ -318,21 +325,50 @@ function renderRoadmap(s) {
     return;
   }
   const shipped = items.filter((i) => i.status === 'shipped').length;
-  $('roadHint').textContent = `${shipped} of ${items.length} shipped`;
-  $('roadBody').innerHTML = items.map((i) => {
+
+  // group rows by the post that announced them, newest post first
+  const groups = new Map();
+  for (const i of items) {
+    const k = i.announcedAtHkt || '—';
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(i);
+  }
+  const flat = [];
+  for (const [when, list] of [...groups.entries()].sort((a, b) => String(b[0]).localeCompare(String(a[0])))) {
+    list.forEach((it, idx) => flat.push({ it, anchor: idx === 0 ? when : null, group: when }));
+  }
+
+  const pages = Math.max(1, Math.ceil(flat.length / ROAD_PAGE));
+  if (roadPage > pages - 1) roadPage = pages - 1;
+  const slice = flat.slice(roadPage * ROAD_PAGE, (roadPage + 1) * ROAD_PAGE);
+  // a page that starts mid-post repeats that post's time on its first row
+  if (slice.length && !slice[0].anchor) slice[0].anchor = slice[0].group;
+
+  const rows = slice.map((r) => {
+    const i = r.it;
     const cls = i.status === 'shipped' ? 'shipped' : 'announced';
     const word = i.status === 'shipped' ? 'Shipped' : 'Announced';
-    const when = i.shippedAtHkt || i.announcedAtHkt || '—';
-    const whenNote = i.shippedAtHkt && i.announcedAtHkt && i.shippedAtHkt !== i.announcedAtHkt
-      ? `announced ${esc(i.announcedAtHkt)}`
-      : (i.shippedAtHkt ? 'shipped' : 'announced');
+    // the post time appears once, on the first row of its group; later rows
+    // only carry their own ship time
+    const when = r.anchor || (i.shippedAtHkt && i.shippedAtHkt !== r.group ? i.shippedAtHkt : '');
     return `<tr>
-      <td><div class="word">${esc(i.change)}</div><div class="t-xs">${esc(i.group)}${rm.source ? ` · <a href="${esc(rm.source)}" target="_blank" rel="noopener">post</a>` : ''}</div></td>
-      <td class="when" style="width:132px"><div>${esc(when)}</div><div class="t-xs">${whenNote}</div></td>
+      <td><div class="word">${esc(i.change)}</div><div class="t-xs">${esc(i.group)}${i.source ? ` · <a href="${esc(i.source)}" target="_blank" rel="noopener">${esc(i.postLabel || 'post')}</a>` : ''}</div></td>
+      <td class="when" style="width:132px">${when ? esc(when) : '<span class="t-xs">—</span>'}</td>
       <td class="num" style="width:100px"><span class="st st-${cls}">${word}</span></td>
       <td>${esc(i.ours || '')}</td>
     </tr>`;
   }).join('');
+
+  const pager = pages > 1
+    ? `<tr class="road-foot"><td colspan="4">
+        <button class="link-btn" data-road="prev" ${roadPage === 0 ? 'disabled' : ''}>Previous</button>
+        <span class="t-xs">page ${roadPage + 1} of ${pages} · ${items.length} changes</span>
+        <button class="link-btn" data-road="next" ${roadPage >= pages - 1 ? 'disabled' : ''}>Next</button>
+      </td></tr>`
+    : '';
+
+  $('roadBody').innerHTML = rows + pager;
+  $('roadHint').textContent = `${shipped} of ${items.length} shipped · ${groups.size} post${groups.size === 1 ? '' : 's'}`;
 }
 
 function renderModels(s) {
@@ -571,6 +607,12 @@ function initTabs() {
   document.addEventListener('click', (ev) => {
     const btn = ev.target.closest('[data-goto]');
     if (btn) showTab(btn.dataset.goto);
+    const pager = ev.target.closest('[data-road]');
+    if (pager && !pager.disabled) {
+      roadPage += pager.dataset.road === 'next' ? 1 : -1;
+      if (roadPage < 0) roadPage = 0;
+      renderRoadmap(STATE);
+    }
   });
 }
 

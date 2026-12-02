@@ -301,6 +301,10 @@ td.word { font-size: var(--fs-12); }
 .st-unknown { color: var(--t2); }
 td.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.when .t-xs { text-align: left; }
+tr.road-foot td { padding: var(--sp-2) var(--inset); }
+tr.road-foot .link-btn[disabled] { color: var(--tOff); cursor: default; }
+tr.road-foot .link-btn[disabled]:hover { color: var(--tOff); }
+tr.road-foot .t-xs { margin: 0 var(--sp-2); }
 
 /* ---------- key/value §5.20 ---------- */
 .kv {
