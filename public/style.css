@@ -28,6 +28,9 @@
   --up-tint: #122922;
   --down-tint: #311a1e;
   --caution-tint: #2f271a;
+  /* accents for the FLOP flow (owner preference on top of the base system) */
+  --blue: #3b82f6;
+  --pink: #ec4899;
 
   /* states §3.1 */
   --hover: rgba(255, 255, 255, 0.04);
@@ -202,15 +205,16 @@ header {
 .v.caution { color: var(--caution); }
 
 /* ---------- flow bar §5.23 ---------- */
-.flowbar { display: flex; gap: var(--sp-1); height: var(--h-sm); }
-.flowbar div {
+.flowbar { display: flex; flex-direction: column; gap: var(--sp-1); }
+.flowbar-line { display: flex; gap: var(--sp-1); height: var(--h-sm); }
+.flowbar-line div {
   display: flex; align-items: center; justify-content: center;
   font-size: var(--fs-10); line-height: var(--lh-14); font-weight: var(--w-500);
   min-width: 0; overflow: hidden; white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.fb-grant { background: var(--s2); color: var(--t0); border-radius: var(--r-tag); }
-.fb-miner { background: var(--s4); color: var(--t0); border-radius: var(--r-tag); }
+.fb-grant { background: var(--blue); color: var(--onMark); border-radius: var(--r-tag); }
+.fb-miner { background: var(--pink); color: var(--onMark); border-radius: var(--r-tag); }
 .fb-fee { background: var(--down); color: var(--onMark); border-radius: var(--r-tag); }
 .fb-left { background: var(--up); color: var(--onMark); border-radius: var(--r-tag); }
 .legend {
@@ -301,8 +305,16 @@ td.word { font-size: var(--fs-12); }
 }
 .kv dt { color: var(--t2); font-size: var(--fs-11); }
 .kv dd {
-  margin: 0; color: var(--t1); font-size: var(--fs-115);
+  margin: 0; color: var(--t0); font-size: var(--fs-115);
   text-align: right; font-variant-numeric: tabular-nums;
+}
+/* two key/value pairs per row, to use the width instead of stretching one pair */
+.kv.pairs {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: var(--sp-6);
+}
+@media (max-width: 780px) {
+  .kv.pairs { grid-template-columns: auto minmax(0, 1fr); }
 }
 
 /* ---------- alerts §6.1 ---------- */
@@ -320,7 +332,13 @@ td.word { font-size: var(--fs-12); }
 .band-label {
   font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t2);
   margin-bottom: var(--sp-3);
+  display: flex; align-items: center; gap: var(--sp-2);
 }
+.band-label i { width: 6px; height: 6px; border-radius: 2px; background: var(--t2); flex: none; }
+.band-label.dot-blue i { background: var(--blue); }
+.band-label.dot-pink i { background: var(--pink); }
+.band-label.dot-red i { background: var(--down); }
+.band-label.dot-green i { background: var(--up); }
 .recovery { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t1); margin-top: var(--sp-1); }
 .latest { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--tOff); margin-top: var(--sp-1); }
 
@@ -413,6 +431,8 @@ td.word { font-size: var(--fs-12); }
 
 /* ---------- misc ---------- */
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+@media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr; } }
 @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
 .bar-row { display: grid; grid-template-columns: 150px 1fr 74px; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-2); font-size: var(--fs-12); }
 .bar-row .lbl { font-size: var(--fs-11); color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

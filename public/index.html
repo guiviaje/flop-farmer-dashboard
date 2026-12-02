@@ -95,7 +95,7 @@
         <span class="hint" id="ledgerHint">—</span>
       </div>
       <div class="panel-body">
-        <dl class="kv" id="ledgerKv"></dl>
+        <dl class="kv pairs" id="ledgerKv"></dl>
         <div class="note" id="ledgerNote"></div>
       </div>
     </div>
@@ -134,12 +134,30 @@
 
   <!-- ===================== NETWORK ===================== -->
   <section class="tab-panel" data-panel="network">
-    <div class="panel">
-      <div class="panel-head">
-        <h2>Network context</h2>
-        <span class="hint" id="ctxHint">—</span>
+    <div class="grid-3">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Chain</h2>
+          <span class="hint" id="chainHint">—</span>
+        </div>
+        <div class="panel-body" id="chainBody"></div>
       </div>
-      <div class="panel-body" id="ctxBody"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Faucet and sponsorship lanes</h2>
+          <span class="hint" id="faucetHint">—</span>
+        </div>
+        <div class="panel-body" id="faucetBody"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Session outcomes (24h)</h2>
+          <span class="hint" id="outcomeHint">—</span>
+        </div>
+        <div class="panel-body" id="outcomeBody"></div>
+      </div>
     </div>
 
     <div class="panel">

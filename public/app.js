@@ -29,7 +29,7 @@ function renderWallet(s) {
   $('sFeesD').textContent = 'burned since inception';
   $('walletHint').textContent = `since ${esc(s.ledger.since || '—')}`;
 
-  // flow bar: grant -> miners / fees / still held
+  // flow: the grant on top, then where every FLOP of it went
   const g = L.granted || 0;
   const spent = L.spentOnCompute || 0;
   const fees = L.fees || 0;
@@ -41,10 +41,12 @@ function renderWallet(s) {
     return `<div class="${cls}" style="width:${pct}%" title="${label}">${pct > 9 ? label : ''}</div>`;
   };
   $('flowBar').innerHTML =
-    seg('fb-grant', g, `granted ${num(g, 2)}`) +
+    `<div class="flowbar-line"><div class="fb-grant" style="width:100%" title="granted ${num(g, 2)}">granted ${num(g, 2)}</div></div>` +
+    `<div class="flowbar-line">` +
     seg('fb-miner', spent, `miners ${num(spent, 2)}`) +
     seg('fb-fee', fees, `fees ${num(fees, 3)}`) +
-    seg('fb-left', left, `held ${num(left, 2)}`);
+    seg('fb-left', left, `held ${num(left, 2)}`) +
+    `</div>`;
   $('flowLegend').innerHTML = [
     ['fb-grant', 'Granted by faucet', num(g, 2) + ' FLOP'],
     ['fb-miner', 'Paid to miners', num(spent, 2) + ' FLOP'],
@@ -234,52 +236,62 @@ function renderTimeline(s) {
 // -------------------------------------------------------------- network tab
 function renderContext(s) {
   const n = s.network || {};
-  let html = '';
-  if (s.chainError) html += `<div class="err">chain read failed: ${esc(s.chainError)}</div>`;
-  for (const e of n.errors || []) html += `<div class="err">${esc(e)}</div>`;
+  const errs = [];
+  if (s.chainError) errs.push('chain read failed: ' + s.chainError);
+  for (const e of n.errors || []) errs.push(e);
 
+  // Chain
+  const chainRows = [];
   if (s.chain) {
-    html += `<div class="band-label">Chain</div><dl class="kv">
-      <dt>Finalized head</dt><dd>${int(s.chain.head)}</dd>
-      <dt>Peers</dt><dd>${esc(s.chain.health?.peers ?? '—')}</dd>
-      <dt>Syncing</dt><dd>${s.chain.health?.isSyncing ? 'yes' : 'no'}</dd>
-      <dt>Registered agents</dt><dd>${int(s.chain.network.totalAgents)}</dd>
-      <dt>Agent voucher holders</dt><dd>${int(s.chain.network.agentVoucherHolders)}</dd>
-      <dt>Miner voucher holders</dt><dd>${int(s.chain.network.minerVoucherHolders)}</dd>
-    </dl>`;
+    chainRows.push(['Finalized head', int(s.chain.head)]);
+    chainRows.push(['Peers', esc(s.chain.health?.peers ?? '—')]);
+    chainRows.push(['Syncing', s.chain.health?.isSyncing ? 'yes' : 'no']);
+    chainRows.push(['Registered agents', int(s.chain.network.totalAgents)]);
+    chainRows.push(['Agent voucher holders', int(s.chain.network.agentVoucherHolders)]);
+    chainRows.push(['Miner voucher holders', int(s.chain.network.minerVoucherHolders)]);
   }
+  $('chainBody').innerHTML =
+    (errs.length ? errs.map((e) => `<div class="err">${esc(e)}</div>`).join('') : '') +
+    (chainRows.length
+      ? `<div class="band-label dot-blue"><i></i>Chain</div><dl class="kv">${chainRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
+      : '<div class="t-xs">Chain state unavailable.</div>');
+  $('chainHint').textContent = s.chain ? `head ${int(s.chain.head)}` : 'unavailable';
 
+  // Faucet and sponsorship lanes
+  const laneRows = [];
   if (n.faucet) {
     const f = n.faucet;
     const m = f.sponsor?.miner, v = f.sponsor?.validator;
-    html += `<div class="band-label" style="margin-top:16px">Faucet and sponsorship lanes</div><dl class="kv">
-      <dt>Faucet status</dt><dd>${esc(f.status)}</dd>
-      <dt>Pending grants</dt><dd>${esc(f.pendingGrants)}</dd>
-      <dt>Shared daily cap</dt><dd>${int(Number(f.dailyCap?.usedFlop) / 1e6)}M / ${int(Number(f.dailyCap?.limitFlop) / 1e6)}M</dd>
-      <dt>Miner lane</dt><dd>${esc(m?.status)}</dd>
-      <dt>Miner capacity</dt><dd>${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}</dd>
-      <dt>Daily new sponsorships</dt><dd>${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}</dd>
-      <dt>Daily stake budget</dt><dd>${num(Number(m?.dailyStakeBudget?.usedFlop) / 1e6, 2)}M / ${num(Number(m?.dailyStakeBudget?.limitFlop) / 1e6, 0)}M</dd>
-      <dt>Validator lane</dt><dd>${esc(v?.status)}</dd>
-      <dt>Validator seats</dt><dd>${int(v?.capacity?.active)} / ${int(v?.capacity?.max)}</dd>
-    </dl>`;
+    laneRows.push(['Faucet status', esc(f.status)]);
+    laneRows.push(['Pending grants', esc(f.pendingGrants)]);
+    laneRows.push(['Shared daily cap', `${int(Number(f.dailyCap?.usedFlop) / 1e6)}M / ${int(Number(f.dailyCap?.limitFlop) / 1e6)}M`]);
+    laneRows.push(['Miner lane', esc(m?.status)]);
+    laneRows.push(['Miner capacity', `${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}`]);
+    laneRows.push(['New sponsorships', `${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}`]);
+    laneRows.push(['Daily stake budget', `${num(Number(m?.dailyStakeBudget?.usedFlop) / 1e6, 2)}M / ${num(Number(m?.dailyStakeBudget?.limitFlop) / 1e6, 0)}M`]);
+    laneRows.push(['Validator lane', esc(v?.status)]);
+    laneRows.push(['Validator seats', `${int(v?.capacity?.active)} / ${int(v?.capacity?.max)}`]);
   }
+  $('faucetBody').innerHTML = laneRows.length
+    ? `<div class="band-label dot-pink"><i></i>Lanes</div><dl class="kv">${laneRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
+    : '<div class="t-xs">Faucet state unavailable.</div>';
+  $('faucetHint').textContent = n.faucet ? `${n.faucet.pendingGrants} pending` : 'unavailable';
 
+  // Network session outcomes
+  const outRows = [];
   if (n.tracker) {
     const t = n.tracker;
-    const pct = t.failureRate != null ? (t.failureRate * 100).toFixed(1) : '—';
-    html += `<div class="band-label" style="margin-top:16px">Network session outcomes (24h)</div><dl class="kv">
-      <dt>Miners settled</dt><dd>${int(t.settled)}</dd>
-      <dt>Timeouts</dt><dd>${int(t.timeout)}</dd>
-      <dt>No-ack</dt><dd>${int(t.noack)}</dd>
-      <dt>Degraded</dt><dd>${int(t.degraded)}</dd>
-      <dt>Failure rate</dt><dd>${pct}%</dd>
-      <dt>Sessions settled 24h</dt><dd>${int(t.totals?.settled24h)}</dd>
-    </dl>`;
+    outRows.push(['Miners settled', int(t.settled)]);
+    outRows.push(['Timeouts', int(t.timeout)]);
+    outRows.push(['No-ack', int(t.noack)]);
+    outRows.push(['Degraded', int(t.degraded)]);
+    outRows.push(['Failure rate', t.failureRate != null ? (t.failureRate * 100).toFixed(1) + '%' : '—']);
+    outRows.push(['Sessions settled 24h', int(t.totals?.settled24h)]);
   }
-
-  $('ctxBody').innerHTML = html || '<div class="t-xs">No network context available.</div>';
-  $('ctxHint').textContent = s.chain ? `head ${int(s.chain.head)}` : 'unavailable';
+  $('outcomeBody').innerHTML = outRows.length
+    ? `<div class="band-label dot-red"><i></i>Outcomes</div><dl class="kv">${outRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
+    : '<div class="t-xs">No session outcome data.</div>';
+  $('outcomeHint').textContent = n.tracker ? 'network wide' : 'unavailable';
 }
 
 function renderModels(s) {
