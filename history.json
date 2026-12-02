@@ -261,7 +261,19 @@
       "impact": "Nothing paid, nothing charged, balance unchanged at 5.4905 FLOP. Genesis re-verified at block zero (0x918abd58...cfd800, match), head 595,202, 12-13 peers, gateway ok. Our IP is still Cloudflare-rate-limited on the claim path (HTTP 429, 1015) with 45-56 grants pending.",
       "recovery": "The guarded watcher keeps polling for free and will send one signed claim the moment the claim path stops rate-limiting us. No action needed until then.",
       "status": "watch",
-      "lesson": "treg charges again when the same Idempotency-Key is reused, so an hourly run must not repeat a call inside the same hour - reuse the stored payload instead."
+      "lesson": "treg serves a repeated Idempotency-Key from cache for free: the charged_micro inside a cached payload is the original call's metadata, so the spend ledger - not the payload - is the source of truth for cost."
+    },
+    {
+      "at": "2026-12-02T12:35:00Z",
+      "atHkt": "2026-12-02 20:35 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "One guarded claim attempt, still blocked by Cloudflare; watcher's probe proved untrustworthy",
+      "cause": "The guarded watcher fired exactly one signed claim at 20:17 HKT and got a Cloudflare 'Access denied' page (error 1015) instead of a faucet answer. Its unsigned probe had just returned an app-level 503, so the guard read the path as not limited - the probe is not a reliable signal for the signed request.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. The queue fell to 28 pending by 20:40 HKT, so the queue is no longer the obstacle - Cloudflare is.",
+      "recovery": "Watcher v2 now touches the claim path at most once per 90-minute window (one probe, then at most one signed attempt) and takes a 45-minute cooldown after any 429, so our own traffic cannot keep the counter hot. Cost accounting corrected: treg does dedupe on a repeated Idempotency-Key, and the extension has spent 0.01967 of its 0.48 USD budget.",
+      "status": "blocked",
+      "lesson": "A refusal and a block are different failures: faucet_busy means the queue was full, 1015 means our IP is being throttled by the edge, and only the second one recovers on its own schedule."
     }
   ],
   "derived": {
