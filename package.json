@@ -9,7 +9,7 @@
     "serve": "node server.cjs"
   },
   "dependencies": {
-    "@polkadot/api": "^16.4.1"
+    "@polkadot/api": "^17.0.2"
   },
   "license": "UNLICENSED"
 }

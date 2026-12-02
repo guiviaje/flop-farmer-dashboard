@@ -397,37 +397,44 @@ async function handle(req, res) {
   res.end(fs.readFileSync(file));
 }
 
-http.createServer(async (req, res) => {
-  try { await handle(req, res); }
-  catch (e) {
-    res.writeHead(500, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ error: e.message }));
+// Keep the standalone static snapshot fresh, so the page can also be opened
+// without this server. It is written from the in-memory state rather than by
+// fetching /api/state, which would deadlock against our own event loop.
+const rebuild = async () => {
+  try {
+    const state = await buildState();
+    const { file, bytes } = writeSnapshot(state, path.join(ROOT, 'dist'));
+    console.log('static snapshot rebuilt: ' + file + ' (' + (bytes / 1024).toFixed(1) + ' KB)');
+    return file;
+  } catch (e) {
+    console.log('snapshot rebuild failed: ' + e.message.slice(0, 120));
+    throw e;
   }
-}).listen(PORT, '127.0.0.1', async () => {
-  console.log('FLOP Farmer dashboard on http://127.0.0.1:' + PORT);
+};
 
-  // Keep the standalone static snapshot fresh, so the page can also be opened
-  // without this server. It is written from the in-memory state rather than by
-  // fetching /api/state, which would deadlock against our own event loop.
-  const rebuild = async () => {
+// CI mode: build the snapshot once, write it, exit. Used by the GitHub Actions
+// workflow so the published page is never stale by more than the schedule
+// interval. No port is opened in this mode.
+if (process.env.FLOP_ONCE === '1') {
+  (async () => {
     try {
-      const state = await buildState();
-      const { file, bytes } = writeSnapshot(state, path.join(ROOT, 'dist'));
-      console.log('static snapshot rebuilt: ' + file + ' (' + (bytes / 1024).toFixed(1) + ' KB)');
+      await rebuild();
+      process.exit(0);
     } catch (e) {
-      console.log('snapshot rebuild failed: ' + e.message.slice(0, 120));
+      console.error('once-build failed: ' + e.message);
+      process.exit(1);
     }
-  };
-  setTimeout(rebuild, 8000);
-  setInterval(rebuild, 120000);
-
-  // CI mode: build the snapshot once, write it, exit. Used by the GitHub
-  // Actions workflow so the published page is never stale by more than the
-  // schedule interval.
-  if (process.env.FLOP_ONCE === '1') {
-    setTimeout(async () => {
-      try { await rebuild(); process.exit(0); }
-      catch (e) { console.error('once-build failed: ' + e.message); process.exit(1); }
-    }, 1500);
-  }
-});
+  })();
+} else {
+  http.createServer(async (req, res) => {
+    try { await handle(req, res); }
+    catch (e) {
+      res.writeHead(500, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: e.message }));
+    }
+  }).listen(PORT, '127.0.0.1', () => {
+    console.log('FLOP Farmer dashboard on http://127.0.0.1:' + PORT);
+    setTimeout(rebuild, 8000);
+    setInterval(rebuild, 120000);
+  });
+}

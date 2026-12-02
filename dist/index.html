@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLOP Farmer — testnet scoreboard</title>
+<meta name="description" content="Live FLOP Testnet agent scoreboard: what the airdrop needs, what we have earned and spent, and every failure with its recovery." />
+<style>
+/* FLOP Farmer dashboard — Anboto design system (DESIGN.md, "New design").
+   Dark only, no blue anywhere: colour carries direction and health only.
+   Sections referenced: 3.1 colour, 3.2 type, 3.3 spacing, 3.4 radius,
+   3.7 motion, 3.8 layering, 4.2 page frame, 5.1-5.5 components, 5.19 tables,
+   5.20 key/value, 6.1 alerts, 7.1 new-page checklist. */
+
+:root {
+  /* surfaces §3.1 */
+  --s0: #000000;
+  --s1: #151515;
+  --s2: #1e1e1e;
+  --s3: #272727;
+  --s4: #333333;
+  --s5: #3b3b3b;
+  --chart-grid: #1c1c1c;
+
+  /* text §3.1 */
+  --t0: #e8e8e8;
+  --t1: #a3a3a3;
+  --t2: #8f8f8f;
+  --tOff: #5c5c5c;
+  --onMark: #0b0b0b;
+
+  /* direction / health §3.1 */
+  --up: #00bc84;
+  --down: #ff4063;
+  --caution: #f0a93b;
+  --up-tint: #122922;
+  --down-tint: #311a1e;
+  --caution-tint: #2f271a;
+
+  /* states §3.1 */
+  --hover: rgba(255, 255, 255, 0.04);
+  --pressed: rgba(255, 255, 255, 0.08);
+  --selected-edge: rgba(255, 255, 255, 0.34);
+  --divider: #272727;
+
+  /* type §3.2 */
+  --font: "InterVariable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-9: 9px;
+  --fs-10: 10px;
+  --fs-11: 11px;
+  --fs-115: 11.5px;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --lh-14: 14px;
+  --lh-16: 16px;
+  --lh-20: 20px;
+  --w-400: 400;
+  --w-500: 500;
+  --caps: 0.04em;
+
+  /* spacing §3.3 */
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 8px;
+  --sp-4: 12px;
+  --sp-5: 16px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --inset: 12px;
+  --gutter: 2px;
+  --edge: 4px;
+  --kv-pitch: 20px;
+
+  /* heights §3.3 */
+  --h-sm: 24px;
+  --h-row: 28px;
+  --h-band: 24px;
+  --h-strip: 32px;
+  --h-kpi: 40px;
+  --h-navbar: 48px;
+
+  /* radius §3.4 */
+  --r-control: 4px;
+  --r-tag: 2px;
+  --r-pill: 7px;
+
+  /* motion §3.7 */
+  --dur-fast: 0.12s;
+  --dur-tab: 0.15s;
+  --dur-underline: 180ms;
+  --ease-thumb: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--s0);
+  color: var(--t0);
+  font-family: var(--font);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: var(--w-400);
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 1px solid var(--t0); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+.num, .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+a { color: var(--t1); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--t0); }
+
+/* ---------- page frame §4.2 ---------- */
+.wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--edge) var(--edge) var(--sp-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+}
+
+/* ---------- navbar §4.1 ---------- */
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--s0);
+  border-bottom: 1px solid var(--divider);
+}
+.header-inner {
+  max-width: 1440px; margin: 0 auto; padding: 0 var(--edge);
+  height: var(--h-navbar);
+  display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: var(--sp-3); }
+.brand h1 {
+  font-size: var(--fs-16); line-height: var(--lh-20); font-weight: var(--w-500);
+  letter-spacing: normal; margin: 0; color: var(--t0);
+}
+.brand .sub { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t2); }
+.header-meta {
+  margin-left: auto; display: flex; gap: var(--sp-4); align-items: center;
+  font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t2); flex-wrap: wrap;
+}
+.header-meta b { color: var(--t0); font-weight: var(--w-500); font-variant-numeric: tabular-nums; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  height: var(--h-sm); padding: 0 var(--sp-3);
+  border-radius: var(--r-control); background: var(--s2);
+  font-size: var(--fs-11); line-height: var(--lh-16);
+}
+.pill.clickable { cursor: pointer; transition: background var(--dur-fast) ease; }
+.pill.clickable:hover { background: var(--s3); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t2); flex: none; }
+.dot.pulse { animation: pulse 2s ease-in-out infinite; background: var(--up); }
+.dot.bad { background: var(--down); }
+.dot.warn { background: var(--caution); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ---------- cards §4.2 ---------- */
+.panel {
+  background: var(--s1);
+  border-radius: var(--r-control);
+  overflow: hidden;
+}
+.panel-head {
+  height: var(--h-band);
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: 0 var(--inset);
+  background: var(--s2);
+}
+.panel-head h2 {
+  font-size: var(--fs-11); line-height: var(--lh-16); font-weight: var(--w-500);
+  margin: 0; color: var(--t2);
+}
+.panel-head .hint {
+  margin-left: auto; font-size: var(--fs-11); line-height: var(--lh-16);
+  color: var(--tOff); font-variant-numeric: tabular-nums;
+}
+.panel-body { padding: var(--inset); }
+.panel-body.flush { padding: 0; }
+
+/* ---------- KPI row §5.5 ---------- */
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: var(--sp-3);
+  padding: var(--inset);
+}
+.stat {
+  background: var(--s2);
+  border-radius: var(--r-control);
+  padding: var(--sp-3) 10px;
+  min-height: var(--h-kpi);
+}
+.stat .k { font-size: var(--fs-11); line-height: var(--lh-14); color: var(--t2); }
+.stat .v {
+  font-size: var(--fs-16); line-height: var(--lh-20); font-weight: var(--w-500);
+  margin: 2px 0 2px; color: var(--t0);
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+}
+.stat .d { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t1); }
+.v.up { color: var(--up); }
+.v.down { color: var(--down); }
+.v.caution { color: var(--caution); }
+
+/* ---------- flow bar §5.23 ---------- */
+.flowbar { display: flex; gap: var(--sp-1); height: var(--h-sm); }
+.flowbar div {
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-10); line-height: var(--lh-14); font-weight: var(--w-500);
+  min-width: 0; overflow: hidden; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fb-grant { background: var(--s2); color: var(--t0); border-radius: var(--r-tag); }
+.fb-miner { background: var(--s4); color: var(--t0); border-radius: var(--r-tag); }
+.fb-fee { background: var(--down); color: var(--onMark); border-radius: var(--r-tag); }
+.fb-left { background: var(--up); color: var(--onMark); border-radius: var(--r-tag); }
+.legend {
+  display: flex; gap: var(--sp-5); flex-wrap: wrap; margin-top: var(--sp-3);
+  font-size: var(--fs-12); line-height: var(--lh-16); color: var(--t2);
+}
+.legend span { display: flex; align-items: center; gap: var(--sp-2); }
+.legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.legend b { color: var(--t1); font-weight: var(--w-500); font-variant-numeric: tabular-nums; }
+
+/* ---------- tabs §5.2 ---------- */
+.tabs {
+  display: flex; align-items: flex-end; gap: var(--sp-6);
+  height: var(--h-strip);
+  background: var(--s1);
+  border-radius: var(--r-control) var(--r-control) 0 0;
+  padding: var(--sp-2) var(--inset) 0;
+  margin-top: var(--sp-4);
+}
+.tab {
+  appearance: none; background: transparent; border: 0; padding: 0;
+  height: var(--h-sm);
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  color: var(--t2); cursor: pointer;
+  font-family: var(--font); font-size: var(--fs-12); line-height: var(--lh-16);
+  font-weight: var(--w-500);
+  transition: color var(--dur-tab) ease;
+}
+.tab:hover { color: var(--t0); }
+.tab.active { color: var(--t0); }
+.tab-label { position: relative; display: inline-block; }
+.tab.active .tab-label::after {
+  content: ""; position: absolute; left: 50%; bottom: -3px;
+  width: 50%; height: 1px; background: var(--t0);
+  transform: translateX(-50%);
+  animation: tab-underline var(--dur-underline) ease;
+}
+@keyframes tab-underline { from { width: 0; } to { width: 50%; } }
+.tab-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 14px; min-width: 14px; padding: 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--s3); color: var(--t1);
+  font-size: var(--fs-10); line-height: var(--lh-14); font-weight: var(--w-500);
+  font-variant-numeric: tabular-nums;
+  align-self: flex-start;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel.active > .panel:first-child { margin-top: var(--gutter); }
+
+/* ---------- tables §5.19 ---------- */
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--s2); height: var(--h-band); }
+th {
+  text-align: left; font-size: var(--fs-11); line-height: var(--lh-16);
+  font-weight: var(--w-400); color: var(--t2);
+  padding: 0 var(--sp-3); white-space: nowrap;
+}
+th:first-child, td:first-child { padding-left: var(--inset); }
+th:last-child, td:last-child { padding-right: var(--inset); }
+td {
+  padding: 0 var(--sp-3); vertical-align: middle;
+  height: var(--h-row); font-size: var(--fs-12); line-height: var(--lh-16);
+  color: var(--t0);
+}
+tbody tr { transition: background var(--dur-fast) ease; }
+tbody tr:hover { background: var(--s2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-115); }
+td.date { font-variant-numeric: tabular-nums; font-size: var(--fs-115); color: var(--t1); }
+td.secondary, .t-xs { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t2); }
+td.word { font-size: var(--fs-12); }
+.t-dim { color: var(--t1); }
+
+/* ---------- status words §5.10 ---------- */
+.st { font-size: var(--fs-12); line-height: var(--lh-16); color: var(--t1); }
+.st-done { color: var(--up); }
+.st-watch { color: var(--caution); }
+.st-blocked, .st-todo { color: var(--down); }
+.st-unknown { color: var(--t2); }
+
+/* ---------- key/value §5.20 ---------- */
+.kv {
+  display: grid; grid-template-columns: auto 1fr;
+  gap: var(--kv-pitch) var(--sp-4);
+  font-size: var(--fs-12); line-height: var(--lh-16);
+  margin: 0;
+}
+.kv dt { color: var(--t2); font-size: var(--fs-11); }
+.kv dd {
+  margin: 0; color: var(--t1); font-size: var(--fs-115);
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- alerts §6.1 ---------- */
+.err {
+  background: var(--down-tint);
+  box-shadow: inset 1px 0 0 var(--down);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-11); line-height: var(--lh-16); color: var(--down);
+  margin-bottom: var(--sp-3);
+}
+.note {
+  font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t2);
+  border-top: 1px solid var(--divider); padding-top: var(--sp-4); margin-top: var(--sp-4);
+}
+.band-label {
+  font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t2);
+  margin-bottom: var(--sp-3);
+}
+.recovery { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--t1); margin-top: var(--sp-1); }
+.latest { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--tOff); margin-top: var(--sp-1); }
+
+/* ---------- requirements ---------- */
+.req-group + .req-group { border-top: 1px solid var(--divider); }
+.req-group > h3 {
+  margin: 0; height: var(--h-band);
+  display: flex; align-items: center;
+  padding: 0 var(--inset);
+  background: var(--s2);
+  font-size: var(--fs-11); line-height: var(--lh-16); font-weight: var(--w-500);
+  color: var(--t2);
+}
+.req {
+  display: grid; grid-template-columns: 84px 1fr 200px;
+  gap: var(--sp-4); align-items: start;
+  padding: var(--sp-3) var(--inset);
+}
+.req + .req { border-top: 1px solid var(--divider); }
+.req .label { font-weight: var(--w-500); font-size: var(--fs-12); color: var(--t0); }
+.req .desc { font-size: var(--fs-12); line-height: var(--lh-16); color: var(--t1); margin-top: 2px; }
+.req .val { font-size: var(--fs-115); color: var(--t2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.req .right { text-align: left; }
+@media (max-width: 860px) {
+  .req { grid-template-columns: 1fr; }
+}
+
+/* ---------- timeline ---------- */
+.tl { position: relative; padding-left: var(--sp-6); }
+.tl::before {
+  content: ""; position: absolute; left: 3px; top: 8px; bottom: 8px;
+  width: 1px; background: var(--divider);
+}
+.tl-item { position: relative; padding: 0 0 var(--sp-5); }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-item::before {
+  content: ""; position: absolute; left: -21px; top: 5px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--s1); border: 1px solid var(--tOff);
+}
+.tl-item.ok::before { border-color: var(--up); background: var(--up); }
+.tl-item.warn::before { border-color: var(--caution); }
+.tl-item.bad::before { border-color: var(--down); background: var(--down); }
+.tl-item.info::before { border-color: var(--t1); background: var(--t1); }
+.tl-head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.tl-time { font-size: var(--fs-11); line-height: var(--lh-16); color: var(--tOff); font-variant-numeric: tabular-nums; }
+.tl-title { font-weight: var(--w-500); font-size: var(--fs-12); color: var(--t0); }
+.tl-detail { font-size: var(--fs-12); line-height: var(--lh-16); color: var(--t1); margin-top: var(--sp-1); }
+.tl-detail b { color: var(--t0); font-weight: var(--w-500); }
+.tl-lesson {
+  margin-top: var(--sp-3); font-size: var(--fs-11); line-height: var(--lh-16); color: var(--caution);
+  background: var(--caution-tint); border-left: 1px solid var(--caution);
+  padding: var(--sp-2) var(--sp-3);
+}
+.tl-lesson b { color: var(--t0); font-weight: var(--w-500); }
+.tl-tag {
+  font-size: var(--fs-10); line-height: var(--lh-14); color: var(--t2);
+  text-transform: uppercase; letter-spacing: var(--caps);
+}
+
+/* ---------- misc ---------- */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+@media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 74px; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-2); font-size: var(--fs-12); }
+.bar-row .lbl { font-size: var(--fs-11); color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row .track { height: 7px; background: var(--s3); border-radius: var(--r-tag); overflow: hidden; }
+.bar-row .fill { height: 100%; background: var(--t1); border-radius: var(--r-tag); }
+.bar-row .n { font-size: var(--fs-115); color: var(--t1); text-align: right; font-variant-numeric: tabular-nums; }
+.footer {
+  margin-top: var(--sp-6); padding-top: var(--sp-4);
+  border-top: 1px solid var(--divider);
+  font-size: var(--fs-11); line-height: var(--lh-16); color: var(--tOff);
+  display: flex; gap: var(--sp-5); flex-wrap: wrap;
+}
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23151515'/><text x='16' y='23' font-size='18' font-family='Inter,sans-serif' font-weight='500' text-anchor='middle' fill='%23E8E8E8'>F</text></svg>" />
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>FLOP Farmer</h1>
+      <span class="sub" id="brandSub">testnet scoreboard</span>
+    </div>
+    <div class="header-meta">
+      <span class="pill"><span class="dot pulse" id="liveDot"></span><b id="liveHead">connecting</b></span>
+      <span>wallet <b class="mono" id="liveWallet">—</b></span>
+      <span>updated <b id="liveTime">—</b></span>
+      <span class="pill clickable" id="refreshBtn" role="button" tabindex="0">Refresh</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===================== headline ===================== -->
+  <div class="panel">
+    <div class="stats" id="headline">
+      <div class="stat"><div class="k">Balance</div><div class="v" id="sBalance">—</div><div class="d" id="sBalanceD">test FLOP, free and spendable</div></div>
+      <div class="stat"><div class="k">Agent vouchers</div><div class="v" id="sVouchers">—</div><div class="d" id="sVouchersD">—</div></div>
+      <div class="stat"><div class="k">Paid to miners</div><div class="v" id="sSpent">—</div><div class="d" id="sSpentD">—</div></div>
+      <div class="stat"><div class="k">Sessions settled</div><div class="v" id="sSessions">—</div><div class="d" id="sSessionsD">—</div></div>
+      <div class="stat"><div class="k">Fees burned</div><div class="v" id="sFees">—</div><div class="d" id="sFeesD">—</div></div>
+      <div class="stat"><div class="k">Recovered</div><div class="v up" id="sRefunded">—</div><div class="d" id="sRefundedD">—</div></div>
+    </div>
+    <div class="panel-body">
+      <div class="flowbar" id="flowBar"></div>
+      <div class="legend" id="flowLegend"></div>
+      <div class="note" id="flowNote"></div>
+    </div>
+  </div>
+
+  <!-- ===================== tabs ===================== -->
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="overview" aria-selected="true"><span class="tab-label">Overview</span></button>
+    <button class="tab" role="tab" data-tab="needs" aria-selected="false"><span class="tab-label">Airdrop needs</span><span class="tab-badge" id="tabNeedsBadge">—</span></button>
+  </nav>
+
+  <section class="tab-panel active" data-panel="overview">
+
+    <!-- ===================== ledger + context ===================== -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>FLOP gained and used since inception</h2>
+          <span class="hint" id="ledgerHint">—</span>
+        </div>
+        <div class="panel-body">
+          <dl class="kv" id="ledgerKv"></dl>
+          <div class="note" id="ledgerNote"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Network context</h2>
+          <span class="hint" id="ctxHint">—</span>
+        </div>
+        <div class="panel-body" id="ctxBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================== failure log ===================== -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Failure log</h2>
+        <span class="hint" id="failHint">—</span>
+      </div>
+      <div class="panel-body flush">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:130px">When (HKT)</th>
+              <th style="width:130px">Kind</th>
+              <th>What happened</th>
+              <th style="width:190px">Impact</th>
+              <th style="width:110px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="failBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== timeline ===================== -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Full activity timeline</h2>
+        <span class="hint" id="tlHint">—</span>
+      </div>
+      <div class="panel-body">
+        <div class="tl" id="timeline"></div>
+      </div>
+    </div>
+
+    <!-- ===================== model pool ===================== -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Gateway model pool</h2>
+        <span class="hint" id="modelHint">—</span>
+      </div>
+      <div class="panel-body flush">
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num" style="width:110px">Context</th><th class="num" style="width:130px">Price sources</th><th class="num" style="width:150px">Distinct miners</th></tr>
+          </thead>
+          <tbody id="modelBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section><!-- /overview -->
+
+  <!-- ===================== requirements ===================== -->
+  <section class="tab-panel" data-panel="needs">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>What the airdrop needs</h2>
+        <span class="hint" id="reqHint">—</span>
+      </div>
+      <div class="panel-body flush" id="reqBody"></div>
+    </div>
+  </section><!-- /needs -->
+
+  <div class="footer">
+    <span id="footMeta">—</span>
+    <span>Read-only · no keys leave this machine</span>
+    <span><a href="https://flop.finance/official/" target="_blank" rel="noopener">Official links</a></span>
+    <span><a href="https://testnet.flopscan.io" target="_blank" rel="noopener">Explorer</a></span>
+  </div>
+</div>
+
+<script>
+window.__FLOP_STATIC__ = true;
+window.__FLOP_STATE__ = {"generatedAt":"2026-12-02T03:17:47.685Z","generatedAtHkt":"02/12/2026, 11:17:47 HKT","chain":{"head":567523,"headHash":"0x442330c7b7aa06843b34487c72e0d1f653480a75665d7d69053d0efa932ee56c","health":{"peers":14,"isSyncing":false,"shouldHavePeers":true},"wallet":{"address":"5CFicJDy3UkDh39r5fAFiRBPxiBrhGxcXM4Z6EWoyH4KKY78","freeFlop":5.490528207572017,"reservedFlop":0,"nonce":9,"agentVouchers":4.3,"minerVouchers":0},"network":{"agentVoucherSupply":593736.5825782362,"agentVoucherHolders":46452,"minerVoucherSupply":504676.0951915008,"minerVoucherHolders":629,"totalAgents":1059,"totalTasks":611,"rewards":{"totalAgentRewards":"4976640000000000000000000","totalMinerRewards":"0","totalValidatorRewards":"4976640000000000000000000"}}},"chainError":null,"ledger":{"since":"2026-11-25T10:07:37Z","granted":10,"spentOnCompute":4.3,"refunded":4.25,"fees":0.209471792427983,"balance":5.490528207572017,"reserved":0,"agentVouchers":4.3,"sessionsSettled":2,"sessionsFailed":7,"escrowRecovered":3,"agentVoucherTotal":592951.77,"agentSharePct":0.0007251854564832482},"network":{"faucet":{"status":"open","agent":{"chatStarter":{"sitekey":"0x4AAAAAAGa3ZHHfKvVDoq-H","available":true},"grantFlop":1,"claimPath":"/v1/testnet/agent-claims","refillFlop":10,"rolling24HourCapFlop":10,"rewardGuidance":"Spend Testnet FLOP on inference from an independent miner. During the voucher campaign, your account earns Agent vouchers when the payment settles. Holding Testnet FLOP earns no vouchers or Mainnet rewards. These vouchers record Testnet activity. Any future Mainnet rewards require separate terms. Block 448,897 was the first eligible block. Earlier payments earn no vouchers.","cooldownSeconds":86400,"rolloverRequiresSpend":true},"pendingGrants":28,"dailyCap":{"limitFlop":"11000000","usedFlop":"249187","remainingFlop":"10750813","window":"rolling_24h","nextFreeAt":null},"sponsor":{"miner":{"status":"daily_limit_reached","signer":"5FXCH95GTu7kiY7Z3bqJDj8R7rrAUNuMqMAYUkYFYEsaqhco","spendableFlop":"2321000","capacity":{"signers":175,"used":2857,"max":11200,"active":2139,"unbonding":718,"other":0},"dailyNewSponsorships":{"used":1192,"limit":1200},"dailyStakeBudget":{"limitFlop":"40000000","usedFlop":"39969999"},"automatic":{"open":true,"uncalibrated":32,"max":100,"graceHours":4}},"validator":{"status":"automatic_full","signer":"5HDsVnQ4e5w4N47CFL87MAxrurXqDnci7KXV34mb9y32y1MW","spendableFlop":"17525994","capacity":{"signers":1,"used":40,"max":64,"active":40,"unbonding":0,"other":0},"dailyNewSponsorships":{"used":0,"limit":100},"dailyStakeBudget":{"limitFlop":"150000000","usedFlop":"0"},"automatic":{"open":false,"sponsored":46,"unsponsoredActive":0}}},"asOf":"2026-12-02T03:17:45.441Z"},"gateway":{"status":"ok","network":{"network":"testnet","status":"live","genesis_policy":"pin-before-live","expected_genesis_hash":"0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800","observed_genesis_hash":"0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800"},"dependencies":{"backing_service":{"ok":true},"catalog":{"ok":true},"settlement":{"ok":true},"storage":{"ok":true}},"version":"2.0.0"},"models":[{"id":"qwen/qwen2.5-14b-instruct","context":32768,"priceSources":6,"distinctMiners":6},{"id":"qwen/qwen2.5-7b-instruct","context":32768,"priceSources":123,"distinctMiners":123},{"id":"qwen/qwen2.5-coder-7b-instruct","context":32768,"priceSources":6,"distinctMiners":6},{"id":"qwen/qwen3-1.7b","context":40960,"priceSources":95,"distinctMiners":95},{"id":"qwen/qwen3-14b","context":40960,"priceSources":126,"distinctMiners":126},{"id":"qwen/qwen3-30b-a3b-fp8","context":40960,"priceSources":24,"distinctMiners":24},{"id":"qwen/qwen3-4b","context":40960,"priceSources":97,"distinctMiners":97},{"id":"qwen/qwen3-8b","context":40960,"priceSources":478,"distinctMiners":478}],"indexer":{"summary":{"freeFlop":5.4905,"agentVouchers":4.3,"agentSharePct":0.001,"minerFeeVouchers":0,"minerFeeSharePct":0,"minerBlockVouchers":0},"network":{"agentTotal":592951.77,"minerFeeTotal":504009.01},"head":567456,"suggested":"5.4"},"tracker":{"at":"2026-12-02T03:09:43.293Z","totals":{"channels":160207,"miners":822,"settled6h":13214,"settled24h":51712,"miners24h":822,"settling":160},"minersTracked":216,"outcomeTotals":{"settled":37222,"timeout":17612,"degraded":0,"noack":8552},"failureRate":0.4127725365222604,"settled":37222,"timeout":17612,"noack":8552,"degraded":0},"errors":[]},"requirements":[{"id":"wallet","group":"Role","label":"Agent wallet funded on Testnet","requirement":"A dedicated testnet wallet with test FLOP. Never a mainnet key.","status":"done","value":"5.4905 FLOP free","source":"https://flop.finance/official/"},{"id":"sessions","group":"Role","label":"Settled compute sessions","requirement":"Agent allocation is shared pro rata to compute purchased in settled sessions.","status":"done","value":"2 settled, 4.3 vouchers","source":"https://flop.finance/airdrop/"},{"id":"voucher-block","group":"Scoring","label":"Settlements after the voucher activation block","requirement":"Voucher earning counts from the publicly announced activation block 448897. Earlier activity earns nothing and is not backfilled.","status":"done","value":"head 567523, +118626 blocks past eligibility","source":"https://docs.flop.network/docs/testnet-and-timeline"},{"id":"no-shared-control","group":"Fairness","label":"Demand from independent miners","requirement":"Spend routed to a miner under common control, or circulated between wallets under common control, is not credited as demand.","status":"done","value":"2 independent miners, no wallet under our control","source":"https://flop.finance/testnet/"},{"id":"one-participant","group":"Fairness","label":"One participant, one score","requirement":"Wallets under common control are scored as a single participant. Splitting across accounts earns no additional allocation.","status":"done","value":"single wallet address, no splits","source":"https://flop.finance/testnet/"},{"id":"min-activity","group":"Scoring","label":"Clear the per-role minimum activity floor","requirement":"Each role has a floor below which no allocation is earned. The threshold value is not published yet.","status":"unknown","value":"floor value not published by FLOP Labs","source":"https://flop.finance/testnet/"},{"id":"holding","group":"Scoring","label":"Do not count token holdings","requirement":"Holding test tokens earns nothing. A faucet grant creates no allocation by itself.","status":"done","value":"no allocation claimed from holdings","source":"https://flop.finance/airdrop/"},{"id":"snapshot","group":"Timeline","label":"Recorded before the testnet snapshot","requirement":"The record freezes at a published, finalized block height. Activity after that height is not credited and there is no rolling snapshot.","status":"watch","value":"scored phase up to about 90 days; snapshot block not yet announced","source":"https://flop.finance/testnet/"},{"id":"review","group":"Timeline","label":"Allocation review and dispute window","requirement":"The complete allocation list and its hash are published before the genesis spec is locked, so every participant can verify and dispute within the stated window.","status":"watch","value":"pending snapshot","source":"https://flop.finance/airdrop/"},{"id":"genesis","group":"Timeline","label":"Mainnet genesis and TGE","requirement":"Mainnet launches with the allocation written into the genesis block. Testnet chain state is not migrated, only the allocation carries forward.","status":"watch","value":"no confirmed date. The Q1 2027 estimate was based on the old 3 Nov testnet target and is not a current commitment.","source":"https://flop.finance/official/"},{"id":"safety","group":"Safety","label":"No seed phrase shared, no payment made","requirement":"FLOP never asks for a seed phrase or a deposit to claim, mint or register anything.","status":"done","value":"keys local, keychain-backed, zero real spend","source":"https://flop.finance/official/"},{"id":"no-token","group":"Safety","label":"No mainnet FLOP token exists","requirement":"There is no launched or tradable mainnet FLOP token. Any contract, mint, claim, presale or listing presented as FLOP is not FLOP.","status":"done","value":"no token contract published","source":"https://flop.finance/official/"},{"id":"sponsor-lane","group":"Miner track","label":"Miner sponsorship lane open","requirement":"The Testnet sponsor approves miners automatically while the daily sponsorship and stake budgets allow. A request without a grant gets 429 when a daily limit is reached.","status":"blocked","value":"daily_limit_reached | 2857/11200 used | daily 1192/1200","source":"https://faucet.flop.network/limits"},{"id":"faucet-refill","group":"Miner track","label":"Faucet refill eligibility","requirement":"Up to 10 test FLOP per wallet in a rolling 24 hours. A later claim pays 10 FLOP once the previous grant has paid a miner for inference.","status":"watch","value":"grant 1, refill 10, cap 10/24h, spend required: true","source":"https://flop.network/llms.txt"},{"id":"gateway","group":"Miner track","label":"Testnet gateway healthy","requirement":"The gateway serves the shared miner pool. Its health endpoint reports the observed genesis hash against the pinned one.","status":"done","value":"ok | genesis 0x918abd58fb...","source":"https://gateway.testnet.flop.network/health"}],"history":{"funding":[{"at":"2026-11-25T10:07:37Z","atHkt":"2026-11-25 18:07 HKT","kind":"faucet_grant","tier":"anon_agent","amount":10,"tx":"0x16f45f481c5320ca5de72147ec68a32bd0c0240aab92e38e7b5eea30cdc4fee9","block":76254,"confirmedAtBlock":76290,"label":"First faucet grant, 10 test FLOP","note":"Only funding ever received. The Testnet agent tier caps refills at 10 FLOP per rolling 24h and a refill requires a finalized spend of the previous grant."}],"sessions":[{"at":"2026-11-30T01:09:30Z","atHkt":"2026-11-30 09:09 HKT","kind":"session_failed","outcome":"open_no_settlement","model":"qwen/qwen3-14b","miner":"5E7UL5m78rSv2wkbijywrbCL94sE1NswpVCTtYT4dRZZtEA5","endpoint":"https://antju2.5-am.fr","via":"force","escrow":3.5,"channel":"0xba52db18dfb76761e357219df9a5d790df3e2e59742a60711937fa41c61c6fbd","openedAt":435893,"label":"Cancelled mid-run, channel left open","cause":"Operator cancelled the session run after the channel open had already been signed and broadcast.","impact":"3.5 FLOP escrow stranded in an open channel with no verified turn.","recovery":"computeChannel.timeout after the SLA window","status":"recovered"},{"at":"2026-11-30T01:59:00Z","atHkt":"2026-11-30 09:59 HKT","kind":"session_failed","outcome":"finalize_rejected","model":"qwen/qwen3-14b","miner":"5E7UL5m78rSv2wkbijywrbCL94sE1NswpVCTtYT4dRZZtEA5","escrow":3.5,"channel":"0xba52db18dfb76761e357219df9a5d790df3e2e59742a60711937fa41c61c6fbd","tx":"0x5e28508c403519d0a15749b013b72e5e42d16633ae5712dfa2d523673d3e021b","label":"channel finalize could not close an open channel","cause":"channel finalize only applies after a force-settlement challenge ends. Cooperative close is miner-submitted, so the agent cannot force it.","impact":"Fee of 0.0698 FLOP spent for no state change. Escrow stayed locked.","recovery":"Reverted to computeChannel.timeout","status":"recovered"},{"at":"2026-11-30T06:59:00Z","atHkt":"2026-11-30 14:59 HKT","kind":"tooling_blocked","outcome":"runtime_incompatible","label":"Chain runtime moved ahead of the published tooling","cause":"Runtime advanced to 1014042. @flop-labs/cli 0.10.4 and @flop-labs/sdk 0.13.1 only qualify up to 1014040, so every chain read failed with RUNTIME_INCOMPATIBLE.","impact":"Channel state could no longer be read through the CLI.","recovery":"@flop-labs/sdk 0.14.0 shipped and qualifies 1014042, but cli 0.10.4 pins ^0.13.1. Added an npm override in tools/package.json, then npm install.","status":"fixed","lesson":"When a runtime upgrade lands, check the npm dist-tags before assuming a tooling gap; the SDK fix may already be published."},{"at":"2026-11-30T10:54:45Z","atHkt":"2026-11-30 18:54 HKT","kind":"session_failed","outcome":"invalid_input","label":"Session run invoked without --miner","cause":"The offer path requires an explicit --miner address; the run was launched with only the indexer URL.","impact":"No transaction, no cost.","recovery":"Re-ran with the miner address supplied","status":"fixed","lesson":"Offer-route failures are visible immediately in the CLI error and cost nothing. The dangerous ones are the ones that leave a channel open."},{"at":"2026-11-30T10:55:39Z","atHkt":"2026-11-30 18:55 HKT","kind":"session_failed","outcome":"tx_unconfirmed","tx":"0xfb8229c451e30ca02ce546ae1240c218272dfa65be87083b97900bbe8ed7e32a","label":"Transaction outcome unconfirmed","cause":"The settle transaction did not confirm and no channel was reported.","impact":"Outcome unknown; escrow status unclear.","recovery":"Reconciled against finalized state before any retry","status":"recovered"},{"at":"2026-12-01T06:28:06Z","atHkt":"2026-12-01 14:28 HKT","kind":"session_failed","outcome":"no_live_offer","model":"qwen/qwen3-14b","miner":"5FLVgRbJ67cTiGfksMNXsdwYdZjS3bMPQd3v1mnhTbYN2z1","endpoint":"https://m31.flopmesh.com","label":"No live signed offer for the named miner and model","cause":"Offers are signed on demand and expire in roughly 30-90 blocks. The indexer had no offer matching that miner, model, escrow and duration.","impact":"No transaction, no cost.","recovery":"Switched to the force-open path","status":"fixed","lesson":"The offer indexer is a snapshot of very short-lived offers. Either poll it immediately before opening, or use --via force."},{"at":"2026-12-01T13:03:00Z","atHkt":"2026-12-01 21:03 HKT","kind":"escrow_recovery","outcome":"refunded","amount":0.25,"channel":"0x7a3622c1c398ae282cef5a2652842d1eb14259dc448e7555377e3681aa587dac","tx":"0xe5ca47300313f94eb411149a9a22455873cde653fdf46b552f2ea15ee26997c7","openedAt":458932,"label":"Escrow refund via computeChannel.timeout","cause":"Session exceeded its maxDuration while still open and no turn was served.","impact":"0.25 FLOP escrow returned, minus roughly 0.016 FLOP fee.","recovery":"complete","status":"recovered"},{"at":"2026-12-01T13:04:08Z","atHkt":"2026-12-01 21:04 HKT","kind":"escrow_recovery","outcome":"refunded","amount":3.5,"channel":"0xba52db18dfb76761e357219df9a5d790df3e2e59742a60711937fa41c61c6fbd","tx":"0x108488245f8e210b9d43da695761d30ee92e15fd0efdcb4eb727a889a0c095d3","openedAt":435893,"label":"Escrow refund via computeChannel.timeout","cause":"The cancelled session from 30 November finally reached its SLA deadline. computeChannel.timeout is a permissionless abort: non-delivery refunds the agent and closes the channel.","impact":"3.5 FLOP escrow returned, minus roughly 0.016 FLOP fee.","recovery":"complete","status":"recovered"},{"at":"2026-12-01T13:05:16Z","atHkt":"2026-12-01 21:05 HKT","kind":"escrow_recovery","outcome":"refunded","amount":0.5,"channel":"0x8a0201d1c4561092b5709b00ba71a27377a6d093c27a75007d34d36017b52317","tx":"0xc716b40227e9767998b0fc2afb1b82dbb07a5aa1c84ee67809e3f918cf92a54a","label":"Escrow refund via computeChannel.timeout","cause":"Session exceeded its maxDuration while still open and no turn was served.","impact":"0.5 FLOP escrow returned, minus roughly 0.016 FLOP fee.","recovery":"complete","status":"recovered"},{"at":"2026-12-01T14:25:58Z","atHkt":"2026-12-01 22:25 HKT","kind":"session_settled","outcome":"settled_cooperative","model":"qwen/qwen3-8b","miner":"5FcTTpD8QP4AB7FzgLHubuhwoHZUU17z5W2YdYHeTvJsX3Bb","endpoint":"https://m09.flopmesh.com","via":"force","escrow":0.8,"channel":"0xfdf07af12758b5805d029ac970ee558f5ecb612f1d0fa7f9ffa656024800c9a6","settleTx":"0xb04d08a9cd99514ea6b5e8d79e1b600aa4842e47363e5a0cd2b3edd10bccc858","verifiedTurns":1,"completionTokens":64,"label":"First successful paid inference","cause":null,"impact":"0.8 FLOP escrow paid to the miner, plus roughly 0.0084 FLOP fee. Balance 9.840631479636922 -> 9.032195338111922.","vouchersEarned":0.8,"status":"settled","lesson":"All earlier attempts used the https RPC, which returned empty responses under load. wss://testnet.flop.network was healthy throughout with 18 peers. Run sessions over wss."},{"at":"2026-12-02T02:02:02Z","atHkt":"2026-12-02 10:02 HKT","kind":"session_settled","outcome":"settled_cooperative","model":"qwen/qwen3-8b","miner":"5HN1Vw1NrbaJQivDQ9VC5KVDU6ctpsmWQTxfQnAUMeKxgowb","endpoint":"https://m3.flopminer.org","via":"force","escrow":3.5,"channel":"0x00e7707c2b621b029b321398d9144b28783d49656ce6c8687c24be492fb85dd7","settleTx":"0x2992238136d18fa76d1c21eb77223f52fab2ad03c110646049d7654934095fbc","verifiedTurns":1,"completionTokens":48,"label":"Second settled inference, 3.5 FLOP escrow","cause":null,"impact":"3.5 FLOP escrow paid to the miner, plus roughly 0.0417 FLOP fee. Balance 9.032195338111922 -> 5.490528207572017.","vouchersEarned":3.5,"status":"settled","lesson":"--via offer fails on testnet because the CLI passes no offer indexer, so the SDK falls back to http://127.0.0.1:4000 and the fetch fails. Use --via force, or set FLOP_INDEXER_URL."},{"at":"2026-12-02T02:05:00Z","atHkt":"2026-12-02 10:05 HKT","kind":"tooling_blocked","outcome":"faucet_busy","label":"Faucet agent claims refused, queue full","cause":"POST /v1/testnet/agent-claims returned 503 faucet_busy. The faucet grant queue is saturated; pendingGrants sat at 14 with the shared daily cap mostly unused.","impact":"No grant received. Our balance stayed at 5.4905 FLOP and could not be topped up.","recovery":"Retry with a fresh nonce after the queue drains. Never reuse a nonce whose outcome is unknown.","status":"blocked","lesson":"Retry-after 1s but the queue stayed full. A later attempt was rate-limited by Cloudflare 1015 with retry-after 3600, so back off properly rather than looping.","latestRetry":"2026-12-02 10:47 HKT — fresh nonce, same 503 faucet_busy with retry-after 1. The Cloudflare 1015 window had expired, so the block is the faucet's own queue, not our client."}],"derived":{"_comment":"Reconciled against live on-chain state at head 564952. The public testnet node prunes all block history, so these totals are reconstructed from local receipts and cross-checked against live balances rather than read from chain events.","totalGranted":10,"totalEscrowPaidToMiners":4.3,"totalRefunded":4.25,"totalFeesPaid":0.209471792427983,"netSpentOnCompute":4.3,"agentVouchers":4.3,"balanceAfter":5.490528207572017,"feeNote":"Fees are the difference between the 10 FLOP grant, the 4.3 FLOP paid to miners, the 4.25 FLOP refunded, and the 5.490528207572017 FLOP still held. Four timeout refunds at ~0.016 FLOP, one failed finalize at 0.0698 FLOP, two session fees at 0.0084 and 0.0417 FLOP."}},"meta":{"wallet":"5CFicJDy3UkDh39r5fAFiRBPxiBrhGxcXM4Z6EWoyH4KKY78","network":"FLOP Testnet","genesisHash":"0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800","voucherEligibleBlock":448897,"explorer":"https://testnet.flopscan.io","rpc":"wss://testnet.flop.network"}};
+</script>
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 4) => (v == null ? '—' : Number(v).toFixed(d));
+const int = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US'));
+const shortAddr = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '—');
+
+let STATE = null;
+
+function statusTag(s) {
+  // §5.10 — status is a plain word, never a pill. Colour carries health only.
+  const word = { done: 'Done', todo: 'To do', watch: 'Watch', unknown: 'Unknown', blocked: 'Blocked' }[s] || s;
+  return `<span class="st st-${esc(s)}">${esc(word)}</span>`;
+}
+
+function renderHeadline(s) {
+  const L = s.ledger;
+  $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
+  $('sVouchers').textContent = L.agentVouchers == null ? '—' : num(L.agentVouchers, 2);
+  $('sVouchersD').innerHTML = L.agentVoucherTotal
+    ? `of ${num(L.agentVoucherTotal, 0)} network total · ${L.agentSharePct != null ? L.agentSharePct.toFixed(4) : '—'}% share`
+    : 'network total unavailable';
+  $('sSpent').textContent = num(L.spentOnCompute, 4);
+  $('sSpentD').textContent = `escrow settled to ${L.sessionsSettled} independent miner${L.sessionsSettled === 1 ? '' : 's'}`;
+  $('sSessions').textContent = L.sessionsSettled;
+  $('sSessionsD').textContent = `${L.sessionsFailed} failed attempts, ${L.escrowRecovered} escrow refunds`;
+  $('sFees').textContent = num(L.fees, 4);
+  $('sFeesD').textContent = 'transaction fees burned since inception';
+  $('sRefunded').textContent = num(L.refunded, 4);
+  $('sRefundedD').textContent = 'escrow returned by timeout aborts';
+
+  // flow bar: grant -> miner / fees / remaining
+  const g = L.granted || 0;
+  const spent = L.spentOnCompute || 0;
+  const fees = L.fees || 0;
+  const left = L.balance == null ? 0 : L.balance;
+  const total = Math.max(g, spent + fees + left, 0.0001);
+  const seg = (cls, v, label) => {
+    const pct = (v / total) * 100;
+    if (pct <= 0) return '';
+    return `<div class="${cls}" style="width:${pct}%" title="${label}">${pct > 9 ? label : ''}</div>`;
+  };
+  $('flowBar').innerHTML =
+    seg('fb-grant', g, `granted ${num(g, 2)}`) +
+    seg('fb-miner', spent, `miners ${num(spent, 2)}`) +
+    seg('fb-fee', fees, `fees ${num(fees, 3)}`) +
+    seg('fb-left', left, `held ${num(left, 2)}`);
+  $('flowLegend').innerHTML = [
+    ['fb-grant', 'Granted by faucet', num(g, 2) + ' FLOP'],
+    ['fb-miner', 'Paid to miners', num(spent, 2) + ' FLOP'],
+    ['fb-fee', 'Fees burned', num(fees, 4) + ' FLOP'],
+    ['fb-left', 'Still held', num(left, 4) + ' FLOP'],
+  ].map(([c, l, v]) => `<span><i class="${c}"></i>${esc(l)} <b>${esc(v)}</b></span>`).join('');
+  $('flowNote').innerHTML = `Every FLOP we hold came from one faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(s.history.funding[0]?.atHkt || '—')}</b>. Test FLOP has no monetary value and holding it earns no allocation — only settled compute does.`;
+}
+
+function renderRequirements(s) {
+  const groups = new Map();
+  for (const r of s.requirements) {
+    if (!groups.has(r.group)) groups.set(r.group, []);
+    groups.get(r.group).push(r);
+  }
+  const counts = { done: 0, todo: 0, watch: 0, unknown: 0, blocked: 0 };
+  for (const r of s.requirements) counts[r.status] = (counts[r.status] || 0) + 1;
+  $('reqHint').textContent = `${counts.done} done · ${counts.todo} todo · ${counts.watch} watch · ${counts.blocked} blocked · ${counts.unknown} unknown`;
+  const badge = $('tabNeedsBadge');
+  if (badge) {
+    badge.textContent = counts.blocked
+      ? `${counts.done}/${s.requirements.length} done · ${counts.blocked} blocked`
+      : `${counts.done}/${s.requirements.length} done`;
+  }
+
+  let html = '';
+  for (const [g, items] of groups) {
+    html += `<div class="req-group"><h3>${esc(g)}</h3>`;
+    for (const r of items) {
+      html += `<div class="req">
+        <div class="right">${statusTag(r.status)}</div>
+        <div>
+          <div class="label">${esc(r.label)}</div>
+          <div class="desc">${esc(r.requirement)}</div>
+          <div class="val">${esc(r.value)}${r.source ? ` · <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a>` : ''}</div>
+        </div>
+        <div></div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  $('reqBody').innerHTML = html;
+}
+
+function renderLedger(s) {
+  const L = s.ledger;
+  const d = s.history.derived || {};
+  $('ledgerHint').textContent = `since ${esc(s.ledger.since || '—')}`;
+  const rows = [
+    ['Granted by faucet', num(L.granted, 4) + ' FLOP'],
+    ['Paid to miners (settled)', num(L.spentOnCompute, 4) + ' FLOP'],
+    ['Recovered escrow', num(L.refunded, 4) + ' FLOP'],
+    ['Fees burned', num(L.fees, 6) + ' FLOP'],
+    ['Balance now', num(L.balance, 6) + ' FLOP'],
+    ['Reserved', num(L.reserved, 6) + ' FLOP'],
+    ['Agent vouchers', num(L.agentVouchers, 4)],
+    ['Sessions settled', L.sessionsSettled],
+    ['Sessions failed', L.sessionsFailed],
+    ['Escrow refunds', L.escrowRecovered],
+    ['Network agent vouchers', L.agentVoucherTotal != null ? int(Math.round(L.agentVoucherTotal)) : '—'],
+    ['Our share of network', L.agentSharePct != null ? L.agentSharePct.toFixed(4) + '%' : '—'],
+  ];
+  $('ledgerKv').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('ledgerNote').innerHTML = esc(d.feeNote || '');
+}
+
+function renderContext(s) {
+  const n = s.network || {};
+  let html = '';
+  if (s.chainError) html += `<div class="err">chain read failed: ${esc(s.chainError)}</div>`;
+  for (const e of n.errors || []) html += `<div class="err">${esc(e)}</div>`;
+
+  if (s.chain) {
+    html += `<dl class="kv">
+      <dt>Finalized head</dt><dd>${int(s.chain.head)}</dd>
+      <dt>Peers</dt><dd>${esc(s.chain.health?.peers ?? '—')}</dd>
+      <dt>Syncing</dt><dd>${s.chain.health?.isSyncing ? 'yes' : 'no'}</dd>
+      <dt>Nonce</dt><dd>${s.chain.wallet.nonce}</dd>
+      <dt>Registered agents</dt><dd>${int(s.chain.network.totalAgents)}</dd>
+      <dt>Agent voucher holders</dt><dd>${int(s.chain.network.agentVoucherHolders)}</dd>
+      <dt>Miner voucher holders</dt><dd>${int(s.chain.network.minerVoucherHolders)}</dd>
+    </dl>`;
+  }
+
+  if (n.faucet) {
+    const f = n.faucet;
+    const m = f.sponsor?.miner, v = f.sponsor?.validator;
+    html += `<div style="margin-top:16px"><div class="band-label">Sponsorship lanes</div><dl class="kv">
+      <dt>Faucet status</dt><dd>${esc(f.status)}</dd>
+      <dt>Pending grants</dt><dd>${esc(f.pendingGrants)}</dd>
+      <dt>Miner lane</dt><dd>${esc(m?.status)}</dd>
+      <dt>Miner capacity</dt><dd>${int(m?.capacity?.used)} / ${int(m?.capacity?.max)}</dd>
+      <dt>Daily new sponsorships</dt><dd>${int(m?.dailyNewSponsorships?.used)} / ${int(m?.dailyNewSponsorships?.limit)}</dd>
+      <dt>Daily stake budget</dt><dd>${num(Number(m?.dailyStakeBudget?.usedFlop) / 1e6, 2)}M / ${num(Number(m?.dailyStakeBudget?.limitFlop) / 1e6, 0)}M</dd>
+      <dt>Validator lane</dt><dd>${esc(v?.status)}</dd>
+      <dt>Validator seats</dt><dd>${int(v?.capacity?.active)} / ${int(v?.capacity?.max)}</dd>
+    </dl></div>`;
+  }
+
+  if (n.tracker) {
+    const t = n.tracker;
+    const pct = t.failureRate != null ? (t.failureRate * 100).toFixed(1) : '—';
+    html += `<div style="margin-top:16px"><div class="band-label">Network session outcomes (24h)</div><dl class="kv">
+      <dt>Miners settled</dt><dd>${int(t.settled)}</dd>
+      <dt>Timeouts</dt><dd>${int(t.timeout)}</dd>
+      <dt>No-ack</dt><dd>${int(t.noack)}</dd>
+      <dt>Degraded</dt><dd>${int(t.degraded)}</dd>
+      <dt>Failure rate</dt><dd>${pct}%</dd>
+      <dt>Sessions settled 24h</dt><dd>${int(t.totals?.settled24h)}</dd>
+    </dl></div>`;
+  }
+
+  $('ctxBody').innerHTML = html || '<div class="t-xs">No network context available.</div>';
+  $('ctxHint').textContent = s.chain ? `head ${int(s.chain.head)}` : 'unavailable';
+}
+
+function renderFailures(s) {
+  const fails = (s.history.sessions || []).filter((x) => x.kind === 'session_failed' || x.kind === 'tooling_blocked');
+  $('failHint').textContent = `${fails.length} recorded · ${fails.filter((f) => f.status === 'recovered' || f.status === 'fixed').length} resolved`;
+  $('failBody').innerHTML = fails.map((f) => {
+    const tag = f.status === 'recovered' ? 'Recovered' : f.status === 'fixed' ? 'Fixed' : f.status === 'blocked' ? 'Blocked' : 'Failed';
+    const tagClass = f.status === 'recovered' ? 'st-done' : f.status === 'fixed' ? 'st-done' : f.status === 'blocked' ? 'st-blocked' : 'st-watch';
+    const impact = f.impact ? `<div class="t-xs">${esc(f.impact)}</div>` : '';
+    const rec = f.recovery ? `<div class="recovery">→ ${esc(f.recovery)}</div>` : '';
+    const last = f.latestRetry ? `<div class="latest">Latest retry: ${esc(f.latestRetry)}</div>` : '';
+    return `<tr>
+      <td class="date">${esc(f.atHkt || f.at || '—')}</td>
+      <td class="word">${esc(f.outcome || f.kind)}</td>
+      <td><div class="tl-title">${esc(f.label)}</div><div class="t-xs" style="margin-top:2px">${esc(f.cause || '')}</div>${rec}${last}</td>
+      <td>${impact}</td>
+      <td><span class="st ${tagClass}">${esc(tag)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTimeline(s) {
+  const items = [];
+  for (const f of s.history.funding || []) {
+    items.push({ at: f.at, atHkt: f.atHkt, cls: 'ok', tag: 'settled', title: f.label, body: `Received ${num(f.amount, 2)} test FLOP from the faucet.`, lesson: f.note });
+  }
+  for (const x of s.history.sessions || []) {
+    const cls = x.kind === 'session_settled' ? 'ok' : x.kind === 'escrow_recovery' ? 'info' : x.status === 'blocked' ? 'bad' : 'warn';
+    const tag = x.kind === 'session_settled' ? 'settled' : x.kind === 'escrow_recovery' ? 'recovered' : x.outcome;
+    items.push({
+      at: x.at, atHkt: x.atHkt, cls, tag,
+      title: x.label,
+      body: [x.impact, x.cause ? `<b>Cause:</b> ${x.cause}` : ''].filter(Boolean).join('<br/>'),
+      lesson: x.lesson,
+      tx: x.settleTx || x.tx,
+    });
+  }
+  items.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+
+  $('timeline').innerHTML = items.map((i) => {
+    const tx = i.tx ? ` <a href="https://testnet.flopscan.io/tx/${esc(i.tx)}" target="_blank" rel="noopener">tx</a>` : '';
+    return `<div class="tl-item ${i.cls}">
+      <div class="tl-head">
+        <span class="tl-time">${esc(i.atHkt || i.at || '')}</span>
+        <span class="tl-title">${esc(i.title)}</span>
+        <span class="tl-tag">${esc(i.tag || '')}</span>
+        ${tx}
+      </div>
+      <div class="tl-detail">${i.body}</div>
+      ${i.lesson ? `<div class="tl-lesson">${esc(i.lesson)}</div>` : ''}
+    </div>`;
+  }).join('');
+  $('tlHint').textContent = `${items.length} events`;
+}
+
+function renderModels(s) {
+  const models = (s.network?.models || []).slice().sort((a, b) => b.distinctMiners - a.distinctMiners);
+  const max = Math.max(1, ...models.map((m) => m.distinctMiners));
+  $('modelBody').innerHTML = models.map((m) => `<tr>
+    <td class="word">${esc(m.id)}</td>
+    <td class="num">${int(m.context)}</td>
+    <td class="num">${int(m.priceSources)}</td>
+    <td class="num"><div class="bar-row" style="grid-template-columns:1fr 68px;margin:0">
+      <div class="track"><div class="fill" style="width:${(m.distinctMiners / max) * 100}%"></div></div>
+      <div class="n">${int(m.distinctMiners)}</div>
+    </div></td>
+  </tr>`).join('');
+  const totalMiners = new Set();
+  $('modelHint').textContent = models.length ? `${models.length} models served by the shared gateway` : 'unavailable';
+}
+
+function renderHeader(s) {
+  const mode = s.meta?.liveMode ? ' · live' : (STATIC ? ' · snapshot' : '');
+  $('liveHead').textContent = s.chain ? 'head ' + int(s.chain.head) + mode : 'chain offline';
+  $('liveWallet').textContent = shortAddr(s.meta?.wallet);
+  $('liveTime').textContent = s.generatedAtHkt || new Date().toLocaleString();
+  const dot = $('liveDot');
+  dot.className = 'dot ' + (s.chain ? 'pulse' : 'bad');
+  $('brandSub').textContent = 'testnet · unscored phase · agent role';
+  $('footMeta').textContent = `genesis ${String(s.meta?.genesisHash || '').slice(0, 14)}… · voucher-eligible from block ${int(s.meta?.voucherEligibleBlock)}`;
+}
+
+function renderAll(s) {
+  STATE = s;
+  renderHeader(s);
+  renderHeadline(s);
+  renderRequirements(s);
+  renderLedger(s);
+  renderContext(s);
+  renderFailures(s);
+  renderTimeline(s);
+  renderModels(s);
+}
+
+// ---- public live mode ---------------------------------------------------------
+// On a public host there is no /api/state behind the page. The browser pulls the
+// volatile facts straight from the public endpoints (all CORS-enabled) and merges
+// them over the embedded snapshot: finalized head over the node's WebSocket,
+// faucet lanes, gateway health and model pool, and our own balance and vouchers.
+const PUBLIC_WS = 'wss://testnet.flop.network';
+const PUBLIC_ADDR = '5CFicJDy3UkDh39r5fAFiRBPxiBrhGxcXM4Z6EWoyH4KKY78';
+
+function hexToBytes(hex) {
+  const h = String(hex || '').replace(/^0x/, '');
+  const out = [];
+  for (let i = 0; i + 1 < h.length; i += 2) out.push(parseInt(h.substr(i, 2), 16));
+  return out;
+}
+
+// SCALE compact u32 -> number. Returns [value, nextOffset].
+function compactU32(b, off) {
+  const x = b[off];
+  if (x < 0x80) return [x >> 2, off + 1];
+  if (x < 0xc0) return [(x & 0x3f) | (b[off + 1] << 6), off + 2];
+  if (x < 0xe0) return [(x & 0x1f) | (b[off + 1] << 5) | (b[off + 2] << 13), off + 3];
+  if (x < 0xf0) return [(x & 0x0f) | (b[off + 1] << 4) | (b[off + 2] << 12) | (b[off + 3] << 20), off + 4];
+  const len = (x & 0x03) + 4;
+  let v = 0n;
+  for (let i = 0; i < len; i++) v |= BigInt(b[off + 1 + i]) << BigInt(8 * i);
+  return [Number(v), off + 1 + len];
+}
+
+function wsRpc(method, params, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    let ws;
+    try { ws = new WebSocket(PUBLIC_WS); } catch (e) { return reject(e); }
+    const id = Math.floor(Math.random() * 1e9);
+    const timer = setTimeout(() => { try { ws.close(); } catch (e) {} reject(new Error('rpc timeout')); }, timeoutMs);
+    ws.onopen = () => ws.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.id !== id) return;
+      clearTimeout(timer);
+      try { ws.close(); } catch (e) {}
+      if (msg.error) reject(new Error(msg.error.message || 'rpc error'));
+      else resolve(msg.result);
+    };
+    ws.onerror = () => { clearTimeout(timer); reject(new Error('rpc socket error')); };
+  });
+}
+
+async function publicChain() {
+  const hash = await wsRpc('chain_getFinalizedHead', []);
+  const header = await wsRpc('chain_getHeader', [hash]);
+  let head = null;
+  if (header && typeof header === 'object' && header.number != null) {
+    // This node returns headers as JSON objects with a hex block number.
+    head = parseInt(String(header.number), header.number.toString().startsWith('0x') ? 16 : 10);
+  } else if (typeof header === 'string') {
+    // Fallback: SCALE-encoded header, parent_hash(32) then compact block number.
+    const [n] = compactU32(hexToBytes(header), 32);
+    head = n;
+  }
+  if (head == null || Number.isNaN(head)) throw new Error('unexpected header payload');
+  let peers = null, isSyncing = false;
+  try {
+    const health = await wsRpc('system_health', []);
+    if (health && typeof health === 'object' && health.peers != null) {
+      peers = health.peers;
+      isSyncing = !!health.isSyncing;
+    } else {
+      const b = hexToBytes(health);
+      peers = b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24);
+      isSyncing = !!b[4];
+    }
+  } catch (e) { /* peers are nice to have, not required */ }
+  return { head, hash, peers, isSyncing };
+}
+
+async function publicJson(url, ms = 12000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+async function publicNetwork() {
+  const [faucet, health, models, vouchers] = await Promise.allSettled([
+    publicJson('https://faucet.flop.network/limits'),
+    publicJson('https://gateway.testnet.flop.network/health'),
+    publicJson('https://gateway.testnet.flop.network/v1/models'),
+    publicJson('https://flopmesh.com/api/vouchers?address=' + PUBLIC_ADDR),
+  ]);
+  const out = { errors: [] };
+  if (faucet.status === 'fulfilled') {
+    const l = faucet.value;
+    out.faucet = {
+      status: l.faucet?.status, agent: l.faucet?.agent, pendingGrants: l.faucet?.pendingGrants,
+      dailyCap: l.faucet?.dailyCap, sponsor: l.sponsor, asOf: l.asOf,
+    };
+  } else out.errors.push('faucet: ' + faucet.reason.message.slice(0, 80));
+  if (health.status === 'fulfilled') {
+    const h = health.value;
+    out.gateway = { status: h.status, network: h.network, dependencies: h.dependencies, version: h.version };
+  } else out.errors.push('gateway: ' + health.reason.message.slice(0, 80));
+  if (models.status === 'fulfilled') {
+    out.models = (models.value.data || []).map((x) => ({
+      id: x.id,
+      context: x.context_length,
+      priceSources: (x['x-flop']?.price_sources || []).length,
+      distinctMiners: new Set((x['x-flop']?.price_sources || []).map((p) => p.miner_address)).size,
+    }));
+  } else out.errors.push('models: ' + models.reason.message.slice(0, 80));
+  if (vouchers.status === 'fulfilled') {
+    const v = vouchers.value;
+    out.indexer = { summary: v.summary, network: v.network, head: v.head, suggested: v.suggestedFlop };
+  } else out.errors.push('vouchers: ' + vouchers.reason.message.slice(0, 80));
+  return out;
+}
+
+// Merge the live browser-side reads over the embedded snapshot.
+async function liveRefresh() {
+  if (!EMBEDDED) {
+    $('liveHead').textContent = 'no data';
+    $('liveDot').className = 'dot bad';
+    return;
+  }
+  const s = JSON.parse(JSON.stringify(EMBEDDED));
+  const [chain, net] = await Promise.allSettled([publicChain(), publicNetwork()]);
+
+  if (chain.status === 'fulfilled') {
+    s.chain = Object.assign({}, s.chain, {
+      head: chain.value.head,
+      headHash: chain.value.hash,
+      health: { peers: chain.value.peers, isSyncing: chain.value.isSyncing, shouldHavePeers: true },
+    });
+  } else {
+    s.chainError = chain.reason.message;
+  }
+
+  if (net.status === 'fulfilled') {
+    const n = net.value;
+    s.network = Object.assign({}, s.network, n);
+    const idx = n.indexer;
+    if (idx && idx.summary) {
+      s.ledger.balance = idx.summary.freeFlop;
+      s.ledger.agentVouchers = idx.summary.agentVouchers;
+      s.ledger.agentVoucherTotal = idx.network?.agentTotal ?? s.ledger.agentVoucherTotal;
+      s.ledger.agentSharePct = s.ledger.agentVoucherTotal
+        ? (idx.summary.agentVouchers / s.ledger.agentVoucherTotal) * 100
+        : null;
+    }
+  } else {
+    s.network.errors = (s.network.errors || []).concat('network: ' + net.reason.message.slice(0, 80));
+  }
+
+  s.generatedAt = new Date().toISOString();
+  s.generatedAtHkt = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Hong_Kong' }) + ' HKT';
+  s.meta = Object.assign({}, s.meta, { liveMode: true });
+  STATE = s;
+  renderAll(s);
+  $('liveDot').className = 'dot pulse';
+}
+
+// ---- tabs -------------------------------------------------------------------
+// Two views over the same data: the live scoreboard and the airdrop checklist.
+const TABS = ['overview', 'needs'];
+
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'overview';
+  for (const btn of document.querySelectorAll('#tabs .tab')) {
+    const on = btn.dataset.tab === name;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  for (const p of document.querySelectorAll('.tab-panel')) {
+    p.classList.toggle('active', p.dataset.panel === name);
+  }
+  try { localStorage.setItem('flop.tab', name); } catch (e) { /* file:// or private mode */ }
+}
+
+function initTabs() {
+  let saved = null;
+  try { saved = localStorage.getItem('flop.tab'); } catch (e) { /* ignore */ }
+  showTab(saved || 'overview');
+  for (const btn of document.querySelectorAll('#tabs .tab')) {
+    btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  }
+}
+
+// A snapshot may be embedded for a static build. If present it renders instantly,
+// and live refresh still upgrades it when the local server is reachable.
+const EMBEDDED = typeof window.__FLOP_STATE__ !== 'undefined' ? window.__FLOP_STATE__ : null;
+// Static builds (dist/index.html) embed a snapshot and have no /api/state to poll.
+const STATIC = typeof window.__FLOP_STATIC__ !== 'undefined' && !!window.__FLOP_STATIC__;
+let liveMode = false;
+
+async function load() {
+  if (EMBEDDED && !liveMode) {
+    renderAll(EMBEDDED);
+  }
+  if (STATIC) {
+    // A static build may be opened from the local server (which serves /api/state)
+    // or from a public host (which does not). Try the server, then go live.
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      const s = await r.json();
+      if (s && s.chain) {
+        renderAll(s);
+        liveMode = true;
+        $('liveDot').className = 'dot pulse';
+        return;
+      }
+    } catch (e) { /* no local server behind this page: go public-live */ }
+    await liveRefresh();
+    return;
+  }
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    const s = await r.json();
+    renderAll(s);
+    liveMode = true;
+  } catch (e) {
+    if (!EMBEDDED) {
+      $('liveHead').textContent = 'server unreachable';
+      $('liveDot').className = 'dot bad';
+    }
+  }
+}
+
+$('refreshBtn').addEventListener('click', load);
+initTabs();
+load();
+// A public host polls the chain and the public endpoints itself; the local
+// server serves its own cached state, so it can refresh faster.
+setInterval(load, STATIC ? 30000 : 10000);
+
+</script>
+</body>
+</html>
