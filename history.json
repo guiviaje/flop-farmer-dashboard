@@ -250,6 +250,18 @@
       "recovery": "A guarded watcher now polls the queue for free and sends at most one signed claim every 45 minutes, and only while the claim path is not rate-limited and the queue is short. The official guide confirms one Testnet claim path only.",
       "status": "blocked",
       "lesson": "Rate limiting is per path: GET /limits and POST to other faucet paths still answer 200, so the queue can be polled without touching the limited claim path."
+    },
+    {
+      "at": "2026-12-02T11:50:00Z",
+      "atHkt": "2026-12-02 19:50 HKT",
+      "kind": "watch",
+      "outcome": "no_change",
+      "label": "Hourly watch: no new official posts, chain steady, faucet still rate-limiting us",
+      "cause": "Official channels unchanged: flop_labs last posted 16:40 HKT, CryptoHayes' latest FLOP post is 1 December, community search returned the same third-party guides. The agent guide is byte-identical to 19:31 and the Testnet status page is unchanged since 24 November.",
+      "impact": "Nothing paid, nothing charged, balance unchanged at 5.4905 FLOP. Genesis re-verified at block zero (0x918abd58...cfd800, match), head 595,202, 12-13 peers, gateway ok. Our IP is still Cloudflare-rate-limited on the claim path (HTTP 429, 1015) with 45-56 grants pending.",
+      "recovery": "The guarded watcher keeps polling for free and will send one signed claim the moment the claim path stops rate-limiting us. No action needed until then.",
+      "status": "watch",
+      "lesson": "treg charges again when the same Idempotency-Key is reused, so an hourly run must not repeat a call inside the same hour - reuse the stored payload instead."
     }
   ],
   "derived": {
