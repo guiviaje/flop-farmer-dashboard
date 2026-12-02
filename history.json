@@ -322,6 +322,18 @@
       "recovery": "Watcher v5 keeps polling for free and will fire on the first genuine dip below 20 pending grants, still at most one signed attempt every 45 minutes. No action needed.",
       "status": "watch",
       "lesson": "Waiting is a legitimate strategy when every refusal is free: the 45-minute spacing is the real constraint, so it is better to skip an attempt that cannot succeed than to spend the window on it."
+    },
+    {
+      "at": "2026-12-02T17:36:00Z",
+      "atHkt": "2026-12-03 01:36 HKT",
+      "kind": "watch",
+      "outcome": "no_change",
+      "label": "Quiet hour; queue distribution finally pinned the faucet's admission threshold",
+      "cause": "Official channels are unchanged since the 16:40 HKT roadmap post on 2 December; the community search returned the same third-party guides. The faucet queue never dipped below 23 overnight, so watcher v5 held fire. Four hours of 30-second polling now give the full distribution: values from 23 to 57, with 23 and 24 sampled twice each - and every refusal so far happened at 25 or above.",
+      "impact": "No attempt, nothing paid, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 615,033, 12 peers, gateway ok, faucet open with 56 pending grants and 354,759 of the 11,000,000 daily cap used.",
+      "recovery": "Watcher v6 moves the queue gate from 20 to 24, so the next dip into the 23-24 window is spent on a real attempt instead of being skipped. The 45-minute spacing between signed attempts is unchanged.",
+      "status": "watch",
+      "lesson": "Measure the signal before gating on it: four hours of sampling showed the queue reaches 23-24 twice an hour-scale, which is exactly the band my previous gate of 20 was throwing away."
     }
   ],
   "derived": {
