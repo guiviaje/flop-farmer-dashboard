@@ -382,6 +382,18 @@
       "recovery": "The watcher keeps attempting every 45 minutes until its 12-hour budget runs out. The 48-hour monitoring watch itself runs to 05:35 HKT on 4 December, so both continue in parallel.",
       "status": "blocked",
       "lesson": "A refusal that keeps arriving from the far side of a working request is a capacity problem, not a bug: the request is well-formed, the signature is valid and the faucet is simply full."
+    },
+    {
+      "at": "2026-12-02T22:36:00Z",
+      "atHkt": "2026-12-03 06:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "Another free refusal; nothing new from FLOP Labs",
+      "cause": "Watcher v7 attempted at 06:07 HKT on its 45-minute cadence and the faucet refused again with 503 faucet_busy - the sixth app-level refusal in a row, each one free. Official channels are unchanged since the 16:40 HKT roadmap post on 2 December; the community search returned the same third-party guides and nothing with official corroboration.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 632,647, 17 peers, gateway ok, genesis re-verified at block zero, faucet open with 51 pending grants and 443,050 of the 11,000,000 daily cap used.",
+      "recovery": "The watcher keeps attempting every 45 minutes until its 12-hour budget ends around 16:40 HKT; the monitoring watch itself continues hourly to 05:35 HKT on 4 December.",
+      "status": "blocked",
+      "lesson": "A steady stream of identical, free refusals is a capacity signal, not a fault in our request: nothing about signing, nonce or timing has changed, so there is nothing to tune."
     }
   ],
   "derived": {

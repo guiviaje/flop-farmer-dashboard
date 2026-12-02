@@ -67,6 +67,12 @@
       "result": "refused",
       "reason": "faucet_busy - fixed 45-minute cadence, queue 57 pending",
       "paid": false
+    },
+    {
+      "atHkt": "2026-12-03 06:07 HKT",
+      "result": "refused",
+      "reason": "faucet_busy - fixed 45-minute cadence, queue 51 pending",
+      "paid": false
     }
   ],
   "claimPool": "refill",
