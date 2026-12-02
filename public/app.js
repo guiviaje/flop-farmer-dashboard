@@ -130,11 +130,7 @@ function renderRequirements(s) {
   for (const r of s.requirements) counts[r.status] = (counts[r.status] || 0) + 1;
   $('reqHint').textContent = `${counts.done} done · ${counts.todo} todo · ${counts.watch} watch · ${counts.blocked} blocked · ${counts.unknown} unknown`;
   const badge = $('tabNeedsBadge');
-  if (badge) {
-    badge.textContent = counts.blocked
-      ? `${counts.done}/${s.requirements.length} · ${counts.blocked} blocked`
-      : `${counts.done}/${s.requirements.length} done`;
-  }
+  if (badge) badge.textContent = `${counts.done}/${s.requirements.length} done`;
 
   let html = '';
   for (const [g, items] of groups) {
