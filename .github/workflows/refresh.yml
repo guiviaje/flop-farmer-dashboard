@@ -58,3 +58,10 @@ jobs:
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
+
+      # The artifact metadata API is intermittently flaky on this repo: the upload step
+      # reports success but the deploy step then finds no "github-pages" artifact.
+      # One retry recovers it, so the page never stays a run behind.
+      - name: Deploy to GitHub Pages (retry)
+        if: failure()
+        uses: actions/deploy-pages@v4
