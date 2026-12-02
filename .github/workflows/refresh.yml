@@ -48,7 +48,10 @@ jobs:
           git diff --staged --quiet || git commit -m "chore: refresh dashboard snapshot"
           git push
 
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
