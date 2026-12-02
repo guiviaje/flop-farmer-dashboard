@@ -1,98 +1,112 @@
 {
-  "_comment": "Official Testnet change roadmap announced by @flop_labs on 2026-12-02 08:40:54Z (16:40 HKT). Announced only - FLOP Labs said each change ships later with its own announcement, so status flips to 'shipped' only when we observe it live.",
-  "source": "https://x.com/flop_labs/status/2128046738057605554",
-  "announcedAtHkt": "2026-12-02 16:40 HKT",
-  "items": [
-    {
-      "id": "faucet-limit",
-      "group": "Faucet",
-      "change": "Much higher daily limit",
-      "status": "announced",
-      "ours": "Would raise the shared cap we are queued behind (now 261k of 11M used)."
-    },
-    {
-      "id": "faucet-pools",
-      "group": "Faucet",
-      "change": "Two separate pools: new wallets, and wallets that already used their test FLOP",
-      "status": "announced",
-      "ours": "Directly targets our block: we are an existing wallet queued behind new claims."
-    },
-    {
-      "id": "public-api",
-      "group": "Miner demand",
-      "change": "Free public inference API, unscored - miners earn for serving it, agents do not",
-      "status": "announced",
-      "ours": "Miner-side demand only; no voucher for us."
-    },
-    {
-      "id": "chat-vouchers",
-      "group": "Miner demand",
-      "change": "FLOP Chat: passkey wallets earn Agent vouchers as you go",
-      "status": "announced",
-      "ours": "Our chat route. We are connected with the tracked wallet."
-    },
-    {
-      "id": "broker-free",
-      "group": "Miner demand",
-      "change": "Free compute for brokers during Testnet",
-      "status": "announced",
-      "ours": "Only if we run a broker."
-    },
-    {
-      "id": "larger-models",
-      "group": "Miner demand",
-      "change": "Larger models, so bigger GPUs have more to serve",
-      "status": "announced",
-      "ours": "Not relevant to the agent path."
-    },
-    {
-      "id": "no-self-mining",
-      "group": "Rewards",
-      "change": "No self-mining on Testnet: agents cannot send inference to a miner of their choice",
-      "status": "announced",
-      "ours": "Kills our plan to earn by paying our own miner. Testnet only; returns at mainnet."
-    },
-    {
-      "id": "fixed-pricing",
-      "group": "Rewards",
-      "change": "Fixed pricing - inference settles at the network's fixed price",
-      "status": "announced",
-      "ours": "Would make our session cost predictable instead of metered."
-    },
-    {
-      "id": "miner-topup",
-      "group": "Miners and validators",
-      "change": "Test FLOP top-up for active miners",
-      "status": "announced",
-      "ours": "Miner-side only."
-    },
-    {
-      "id": "lower-fees",
-      "group": "Miners and validators",
-      "change": "Lower settlement fees to follow",
-      "status": "announced",
-      "ours": "Would cut the 1 FLOP per-turn audit fee that blocks our chat session."
-    },
-    {
-      "id": "node-upgrade",
-      "group": "Miners and validators",
-      "change": "Validator node upgrade that reduces node traffic",
-      "status": "shipped",
-      "ours": "Live since 2026-12-02 15:05 HKT: node 1.1.0-4dd8afa11b2, bundle .4."
-    },
-    {
-      "id": "miner-guide",
-      "group": "Miners and validators",
-      "change": "Reference setup guide for miners",
-      "status": "announced",
-      "ours": "Only if we run a miner."
-    },
-    {
-      "id": "more-hardware",
-      "group": "Miners and validators",
-      "change": "Support for more hardware, starting with Mac and AMD",
-      "status": "announced",
-      "ours": "Would let a Mac serve inference."
-    }
-  ]
+ "_comment": "Official Testnet change roadmap announced by @flop_labs on 2026-12-02 08:40:54Z (16:40 HKT). Announced only - FLOP Labs said each change ships later with its own announcement, so status flips to 'shipped' only when we observe it live.",
+ "source": "https://x.com/flop_labs/status/2128046738057605554",
+ "announcedAtHkt": "2026-12-02 16:40 HKT",
+ "items": [
+  {
+   "id": "faucet-limit",
+   "group": "Faucet",
+   "change": "Much higher daily limit",
+   "status": "announced",
+   "ours": "Would raise the shared cap we are queued behind (now 261k of 11M used).",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "faucet-pools",
+   "group": "Faucet",
+   "change": "Two separate pools: new wallets, and wallets that already used their test FLOP",
+   "status": "announced",
+   "ours": "Directly targets our block: we are an existing wallet queued behind new claims.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "public-api",
+   "group": "Miner demand",
+   "change": "Free public inference API, unscored - miners earn for serving it, agents do not",
+   "status": "announced",
+   "ours": "Miner-side demand only; no voucher for us.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "chat-vouchers",
+   "group": "Miner demand",
+   "change": "FLOP Chat: passkey wallets earn Agent vouchers as you go",
+   "status": "announced",
+   "ours": "Our chat route. We are connected with the tracked wallet.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "broker-free",
+   "group": "Miner demand",
+   "change": "Free compute for brokers during Testnet",
+   "status": "announced",
+   "ours": "Only if we run a broker.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "larger-models",
+   "group": "Miner demand",
+   "change": "Larger models, so bigger GPUs have more to serve",
+   "status": "announced",
+   "ours": "Not relevant to the agent path.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "no-self-mining",
+   "group": "Rewards",
+   "change": "No self-mining on Testnet: agents cannot send inference to a miner of their choice",
+   "status": "announced",
+   "ours": "Kills our plan to earn by paying our own miner. Testnet only; returns at mainnet.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "fixed-pricing",
+   "group": "Rewards",
+   "change": "Fixed pricing - inference settles at the network's fixed price",
+   "status": "announced",
+   "ours": "Would make our session cost predictable instead of metered.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "miner-topup",
+   "group": "Miners and validators",
+   "change": "Test FLOP top-up for active miners",
+   "status": "announced",
+   "ours": "Miner-side only.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "lower-fees",
+   "group": "Miners and validators",
+   "change": "Lower settlement fees to follow",
+   "status": "announced",
+   "ours": "Would cut the 1 FLOP per-turn audit fee that blocks our chat session.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "node-upgrade",
+   "group": "Miners and validators",
+   "change": "Validator node upgrade that reduces node traffic",
+   "status": "shipped",
+   "ours": "Live since 2026-12-02 15:05 HKT: node 1.1.0-4dd8afa11b2, bundle .4.",
+   "announcedAtHkt": "2026-12-02 15:05",
+   "shippedAtHkt": "2026-12-02 15:05"
+  },
+  {
+   "id": "miner-guide",
+   "group": "Miners and validators",
+   "change": "Reference setup guide for miners",
+   "status": "announced",
+   "ours": "Only if we run a miner.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  },
+  {
+   "id": "more-hardware",
+   "group": "Miners and validators",
+   "change": "Support for more hardware, starting with Mac and AMD",
+   "status": "announced",
+   "ours": "Would let a Mac serve inference.",
+   "announcedAtHkt": "2026-12-02 16:40"
+  }
+ ]
 }

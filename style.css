@@ -299,6 +299,8 @@ td.word { font-size: var(--fs-12); }
 .st-announced { color: var(--caution); }
 .st-blocked, .st-todo { color: var(--down); }
 .st-unknown { color: var(--t2); }
+td.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.when .t-xs { text-align: left; }
 
 /* ---------- key/value §5.20 ---------- */
 .kv {

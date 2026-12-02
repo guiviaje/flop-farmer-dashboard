@@ -322,9 +322,14 @@ function renderRoadmap(s) {
   $('roadBody').innerHTML = items.map((i) => {
     const cls = i.status === 'shipped' ? 'shipped' : 'announced';
     const word = i.status === 'shipped' ? 'Shipped' : 'Announced';
+    const when = i.shippedAtHkt || i.announcedAtHkt || '—';
+    const whenNote = i.shippedAtHkt && i.announcedAtHkt && i.shippedAtHkt !== i.announcedAtHkt
+      ? `announced ${esc(i.announcedAtHkt)}`
+      : (i.shippedAtHkt ? 'shipped' : 'announced');
     return `<tr>
-      <td><div class="word">${esc(i.change)}</div><div class="t-xs">${esc(i.group)}</div></td>
-      <td class="num" style="width:110px"><span class="st st-${cls}">${word}</span></td>
+      <td><div class="word">${esc(i.change)}</div><div class="t-xs">${esc(i.group)}${rm.source ? ` · <a href="${esc(rm.source)}" target="_blank" rel="noopener">post</a>` : ''}</div></td>
+      <td class="when" style="width:132px"><div>${esc(when)}</div><div class="t-xs">${whenNote}</div></td>
+      <td class="num" style="width:100px"><span class="st st-${cls}">${word}</span></td>
       <td>${esc(i.ours || '')}</td>
     </tr>`;
   }).join('');
