@@ -56,13 +56,29 @@ jobs:
         with:
           path: dist
 
-      # The artifact metadata API is intermittently flaky on this repo: the upload step
-      # reports success but the first deploy attempt then finds no "github-pages" artifact.
-      # The retry recovers it, so the page never stays a run behind.
+      # The artifact metadata API is intermittently flaky on this repo: an upload reports
+      # success but a deploy attempt then finds no "github-pages" artifact. Which of the two
+      # attempts trips over it is random, so both are tolerant and the real check comes
+      # afterwards: does the published page actually serve this build?
       - name: Deploy to GitHub Pages
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
       - name: Deploy to GitHub Pages (retry)
         if: always()
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      - name: Verify the published page
+        run: |
+          head=$(grep -o '"head":[0-9]*' dist/index.html | head -1 | cut -d: -f2)
+          echo "expected head $head"
+          for i in $(seq 1 12); do
+            if curl -fsSL https://guiviaje.github.io/flop-farmer-dashboard/ | grep -q "\"head\":$head"; then
+              echo "published page carries head $head"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "published page did not carry head $head"
+          exit 1
