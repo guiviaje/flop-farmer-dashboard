@@ -286,6 +286,18 @@
       "recovery": "Watcher v3 polls the free queue endpoint every 30 seconds and fires a signed claim only when pendingGrants falls to 15 or below, with at most one attempt every 45 minutes. The guide is explicit that a faucet_busy refusal pays nothing, so a spaced retry costs only the faucet's patience.",
       "status": "blocked",
       "lesson": "The edge and the queue are two different queues: error 1015 is our IP being throttled and clears on its own schedule, while faucet_busy is the faucet's own backlog and clears as grants are served."
+    },
+    {
+      "at": "2026-12-02T14:36:00Z",
+      "atHkt": "2026-12-02 22:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "No official news; the watcher stood idle because my queue gate was unreachable",
+      "cause": "Official channels are unchanged since the 16:40 HKT roadmap post. The two new community posts (arsalxweb3, kvzuobai) are third-party guides with no official corroboration. The v3 watcher made no attempt all hour: my queue gate of 15 was never met, because the faucet's pending grants oscillate between 25 and 56 all evening.",
+      "impact": "Nothing paid, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 604,668, 12 peers, gateway ok, genesis re-verified at block zero, faucet open with 56 pending grants.",
+      "recovery": "Watcher v4 fires at the queue dips instead: one signed claim whenever pendingGrants is 30 or below, still at most one attempt every 45 minutes. A faucet_busy refusal pays nothing, so the retry costs only the edge's patience.",
+      "status": "blocked",
+      "lesson": "A gate nobody can meet is a watcher that never runs: measure the queue's real range before setting a threshold, and fire at the dips rather than at an unreachable cut-off."
     }
   ],
   "derived": {
