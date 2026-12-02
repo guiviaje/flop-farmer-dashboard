@@ -129,6 +129,8 @@ async function networkContext() {
       pendingGrants: l.faucet?.pendingGrants,
       dailyCap: l.faucet?.dailyCap,
       perClient: l.faucet?.perClient,
+      pools: l.faucet?.agent?.pools,
+      minimumRefillSpendFlop: l.faucet?.agent?.minimumRefillSpendFlop,
       sponsor: l.sponsor,
       asOf: l.asOf,
     };
