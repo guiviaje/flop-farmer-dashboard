@@ -1,32 +1,44 @@
 {
- "_comment": "What a session costs us, and what is blocking the top-up. Live numbers (balance, faucet queue, per-IP limits) come from the chain and the faucet at render time; these are the static facts and our own attempt log.",
- "topUp": {
-  "expectedFlop": 10,
-  "rule": "A later agent claim pays 10 FLOP once the previous grant has paid a miner for inference. Ours did, on 1 December.",
-  "source": "https://flop.network/llms.txt"
- },
- "chat": {
-  "app": "FLOP Chat",
-  "build": "v0.1.0 47fb2695",
-  "url": "https://chat.flop.network/",
-  "status": "Wallet connected (5CFi...KY78). Agent run refused: network fees above the available wallet balance.",
-  "attemptedAtHkt": "2026-12-02 17:15 HKT",
-  "blocked": true
- },
- "claims": [
-  {
-   "atHkt": "2026-12-02 17:09 HKT",
-   "result": "refused",
-   "reason": "faucet_busy",
-   "paid": false
+  "_comment": "What a session costs us, and what is blocking the top-up. Live numbers (balance, faucet queue, per-IP limits) come from the chain and the faucet at render time; these are the static facts and our own attempt log.",
+  "topUp": {
+    "expectedFlop": 10,
+    "rule": "A later agent claim pays 10 FLOP once the previous grant has paid a miner for inference. Ours did, on 1 December.",
+    "source": "https://flop.network/llms.txt"
   },
-  {
-   "atHkt": "2026-12-02 19:07 HKT",
-   "result": "refused",
-   "reason": "faucet_busy (9 spaced attempts), then HTTP 429 rate limit",
-   "paid": false
-  }
- ],
- "claimPool": "refill",
- "claimPoolNote": "We already spent test FLOP, so our claim draws from the refill pool (10 FLOP). The faucet also requires 0.5 FLOP of spend since the last grant - we have 4.3."
+  "chat": {
+    "app": "FLOP Chat",
+    "build": "v0.1.0 47fb2695",
+    "url": "https://chat.flop.network/",
+    "status": "Wallet connected (5CFi...KY78). Agent run refused: network fees above the available wallet balance.",
+    "attemptedAtHkt": "2026-12-02 17:15 HKT",
+    "blocked": true
+  },
+  "claims": [
+    {
+      "atHkt": "2026-12-02 17:09 HKT",
+      "result": "refused",
+      "reason": "faucet_busy",
+      "paid": false
+    },
+    {
+      "atHkt": "2026-12-02 19:07 HKT",
+      "result": "refused",
+      "reason": "faucet_busy (9 spaced attempts), then HTTP 429 rate limit",
+      "paid": false
+    },
+    {
+      "atHkt": "2026-12-02 20:17 HKT",
+      "result": "refused",
+      "reason": "HTTP 429 - Cloudflare error 1015 on the claim path (edge block, our IP)",
+      "paid": false
+    },
+    {
+      "atHkt": "2026-12-02 21:27 HKT",
+      "result": "refused",
+      "reason": "faucet_busy - block had cleared, request reached the faucet: 'The claim queue is full'",
+      "paid": false
+    }
+  ],
+  "claimPool": "refill",
+  "claimPoolNote": "We already spent test FLOP, so our claim draws from the refill pool (10 FLOP). The faucet also requires 0.5 FLOP of spend since the last grant - we have 4.3."
 }

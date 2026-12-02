@@ -274,6 +274,18 @@
       "recovery": "Watcher v2 now touches the claim path at most once per 90-minute window (one probe, then at most one signed attempt) and takes a 45-minute cooldown after any 429, so our own traffic cannot keep the counter hot. Cost accounting corrected: treg does dedupe on a repeated Idempotency-Key, and the extension has spent 0.01967 of its 0.48 USD budget.",
       "status": "blocked",
       "lesson": "A refusal and a block are different failures: faucet_busy means the queue was full, 1015 means our IP is being throttled by the edge, and only the second one recovers on its own schedule."
+    },
+    {
+      "at": "2026-12-02T13:35:00Z",
+      "atHkt": "2026-12-02 21:35 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "Cloudflare block cleared; the faucet refuses us again on a full queue",
+      "cause": "After about 70 minutes of HTTP 429 / error 1015 from the edge, the guarded watcher's attempt at 21:27 HKT reached the faucet application again and was refused 503 faucet_busy: 'The claim queue is full. This attempt did not reach the faucet.' Nothing was paid; balance unchanged at 5.4905 FLOP, nonce 9.",
+      "impact": "The blocker has moved back to the faucet backlog rather than our IP. Pending grants oscillate between 25 and 56 and the faucet calls itself full at 25. Official channels are unchanged since the 16:40 HKT roadmap post; chain head 601,314, 14 peers, gateway ok, genesis re-verified at block zero.",
+      "recovery": "Watcher v3 polls the free queue endpoint every 30 seconds and fires a signed claim only when pendingGrants falls to 15 or below, with at most one attempt every 45 minutes. The guide is explicit that a faucet_busy refusal pays nothing, so a spaced retry costs only the faucet's patience.",
+      "status": "blocked",
+      "lesson": "The edge and the queue are two different queues: error 1015 is our IP being throttled and clears on its own schedule, while faucet_busy is the faucet's own backlog and clears as grants are served."
     }
   ],
   "derived": {
