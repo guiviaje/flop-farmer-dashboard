@@ -424,12 +424,12 @@
       "atHkt": "2026-12-03 09:36 HKT",
       "kind": "tooling_blocked",
       "outcome": "faucet_busy",
-      "label": "Ninth refusal in a row; nothing else moving",
-      "cause": "Watcher v7 attempted at 09:07 HKT and was refused 503 faucet_busy for the ninth time in a row, with the queue back up to 56 pending. No new official posts: flop_labs still last posted 16:40 HKT on 2 December, CryptoHayes' only new post remains last night's general crypto essay, and the community search returned the same third-party guides.",
-      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 643,247, 11 peers, gateway ok with all dependencies healthy, genesis re-verified at block zero, faucet open with 56 pending grants and 484,849 of the 11,000,000 daily cap used. The chatStarter pool's used counter fell from 515 to 239, which looks like a rolling-window reset on FLOP Labs' side rather than anything we did.",
-      "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT; the monitoring watch continues hourly to 05:35 HKT on 4 December.",
-      "status": "blocked",
-      "lesson": "A counter that falls without our involvement is a window rolling over, not a signal that something we did changed - the chatStarter pool dropped on its own schedule."
+      "label": "Ninth faucet refusal; the shared gateway lost its backing service",
+      "cause": "Watcher v7 attempted at 09:07 HKT and was refused 503 faucet_busy for the ninth time in a row, with the queue back up to 56 pending. Separately, the shared gateway is degraded: its /health reports status 'error' with connected false and the backing_service dependency failing with an AbortError, while catalog, settlement and storage stay healthy and /v1/models still serves all 8 models. The same dependency flapped briefly at 08:36 and recovered, then failed again. The chain itself is unaffected - head 643,301 and genesis verified at block zero.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. The gateway is the route for paid inference and for FLOP Chat sessions, so a funded session could not be served while its backing service is down. Chain head 643,301, 11 peers, genesis re-verified at block zero, faucet open with 56 pending grants and 484,849 of the 11,000,000 daily cap used. The chatStarter pool's used counter fell from 515 to 239, which looks like a rolling-window reset on FLOP Labs' side rather than anything we did.",
+      "recovery": "Nothing to do on the gateway - it is FLOP Labs' service and it recovered once on its own within minutes. The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT; the monitoring watch continues hourly to 05:35 HKT on 4 December.",
+      "status": "watch",
+      "lesson": "Distinguish a local chain read from a gateway read: the chain kept serving blocks through the gateway's outage, so 'the network is down' would have been the wrong conclusion."
     }
   ],
   "derived": {
