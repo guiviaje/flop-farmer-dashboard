@@ -406,6 +406,18 @@
       "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT; the monitoring watch continues hourly to 05:35 HKT on 4 December.",
       "status": "blocked",
       "lesson": "A monitored account posting is not a monitored topic posting: judge new posts by whether they say anything about FLOP, not by whether the account that wrote them is on the list."
+    },
+    {
+      "at": "2026-12-03T00:36:00Z",
+      "atHkt": "2026-12-03 08:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "Faucet still full; deploy pipeline now self-verifying",
+      "cause": "Watcher v7 attempted at 08:22 HKT and was refused 503 faucet_busy for the eighth time in a row, even with the queue down to 28 pending - which again shows the visible counter is not what gates admission. No new official posts: flop_labs still last posted 16:40 HKT on 2 December, and CryptoHayes' only new post remains last night's general crypto essay. The community search returned the same third-party guides.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 639,732, 14 peers, gateway ok, genesis re-verified at block zero, faucet open with 28 pending grants and 471,637 of the 11,000,000 daily cap used.",
+      "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT. The deploy workflow now verifies the published page directly, so a green run means the live page really carries this build.",
+      "status": "blocked",
+      "lesson": "A visible counter that rises and falls with the thing you are waiting for is still not proof of what gates it: the queue fell to 28 and the refusal did not change."
     }
   ],
   "derived": {
