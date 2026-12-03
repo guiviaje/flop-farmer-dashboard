@@ -15,7 +15,7 @@
    "block": 76254,
    "confirmedAtBlock": 76290,
    "label": "First faucet grant, 10 test FLOP",
-   "note": "Only funding ever received. The Testnet agent tier caps refills at 10 FLOP per rolling 24h and a refill requires a finalized spend of the previous grant."
+   "note": "Only funding ever received. The official Testnet rule is up to 10 FLOP per wallet per rolling 24 h, and a later claim pays 10 FLOP once the previous grant has paid a miner for inference - which ours did on 1 and 3 December, so the next successful claim is a 10 FLOP refill."
   }
  ],
  "sessions": [
@@ -442,17 +442,48 @@
    "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT; the monitoring watch continues hourly to 05:35 HKT on 4 December. FLOP Chat's own guide states a wallet-paid session needs a total budget of at least 0.5 FLOP, which our 5.4905 balance already covers, so Chat may be runnable without waiting for a top-up; that needs wallet signing, which the monitor-only schedule does not permit and which needs the user's go-ahead.",
    "status": "watch",
    "lesson": "A number nobody could see is not a rule nobody can satisfy: the community reported a miner demanding 50 FLOP while the display showed 3.5, and the official offer feed exposes the real minEscrow per miner, so the apparent randomness was an absence of tooling rather than an absence of cheap miners. The corollary is that the right response to a liquidity problem is to go and read the ledger, not to keep retrying the queue."
+  },
+  {
+   "at": "2026-12-03T05:39:00Z",
+   "atHkt": "2026-12-03 13:39 HKT",
+   "kind": "session_settled",
+   "outcome": "settled_cooperative",
+   "model": "qwen/qwen3-14b",
+   "miner": "5HHGMQ3rFK2yDTHtgm7LYuF8TRhseTHFLvzMtNCbMnUmbUxV",
+   "endpoint": "https://miner-01.technocore-lab.com",
+   "via": "offer",
+   "escrow": 2.5,
+   "channel": "0xe65ed62f209e33edf4fa897e4abe0db294a8c70768b548f8fbbd1cee75a7a611",
+   "openedAtBlock": 656878,
+   "label": "Third settled inference, 2.5 FLOP escrow via a signed miner offer",
+   "cause": null,
+   "impact": "2.5 FLOP escrow paid to the miner plus roughly 0.0493 FLOP fee. Balance 5.4532 -> 2.9039 FLOP. Agent vouchers 4.3 -> 6.8, exactly +2.5 for the escrow settled.",
+   "vouchersEarned": 2.5,
+   "status": "settled",
+   "lesson": "The CLI reported SESSION_FAILED / RECONCILIATION_UNKNOWN because the RPC disconnected mid-reconciliation, but the on-chain truth was success: escrow consumed, agent vouchers +2.5. Treat the chain as authoritative, not the CLI's exit code. Also: a signed offer's nonce is single use - the first attempt died with computeChannel.OfferNonceUsed because another buyer took it, so re-list offers and retry immediately."
+  },
+  {
+   "at": "2026-12-03T06:45:00Z",
+   "atHkt": "2026-12-03 14:45 HKT",
+   "kind": "watch",
+   "outcome": "no_new_official_posts; new_funding_rules_found",
+   "label": "Official rules located: our next claim is a 10 FLOP refill, not 1 FLOP; Cloudflare edge limit is the real blocker",
+   "cause": "The official agent guide (https://flop.network/llms.txt) states the Testnet faucet pays 'up to 10 FLOP per wallet in a rolling 24 hours. A first claim pays 1 FLOP; a later claim pays 10 FLOP once the previous grant has paid a miner for inference.' Our 25 Nov grant of 10 FLOP did pay a miner for inference on 1 Dec and again on 3 Dec, so the next successful claim is worth 10 FLOP, not 1. Separately, the 429 refusals we logged as 'edge/rate-limit' are confirmed Cloudflare 1015 blocks: the body is a Cloudflare 'Access denied' HTML interstitial with errorCode 1015 and a Retry-After header, not a faucet JSON refusal. GET /limits still returns 200 while GET /health returns 429, so the block is path-specific.",
+   "impact": "No new official posts since the 16:40 HKT 2 Dec roadmap post (flop_labs id 2128046738057605554); flop_labs last posted 2 Dec 08:40 UTC and CryptoHayes' Huang essay (2128266464721580492) is still their newest. The treg community search returned no unseen post ids. The claim watcher was rewritten to a flat 20 s cadence with the server's own Retry-After honoured, and the /limits poll cached to one request per 5 minutes so the claim POST gets the request budget. Cloudflare currently has us blocked with Retry-After 1712 s.",
+   "recovery": "Wait out the edge block, then let the watcher resume. When a claim lands, expect 10 FLOP, which affords one 9.9 FLOP single-session spend against an independent miner - the pattern the community guide recommends.",
+   "status": "watch",
+   "lesson": "Two different things were being conflated as 'the faucet is busy': a server-side admission queue (503 faucet_busy, app-level, unpaid) and a Cloudflare edge block (429 + HTML 1015). They need different responses: the queue means keep trying, the edge block means stop immediately."
   }
  ],
  "derived": {
-  "_comment": "Reconciled against live on-chain state at head 564952. The public testnet node prunes all block history, so these totals are reconstructed from local receipts and cross-checked against live balances rather than read from chain events.",
+  "_comment": "Reconciled against live on-chain state at head 660768 (3 Dec 2026 14:45 HKT). The public testnet node prunes all block history, so these totals are reconstructed from local receipts and cross-checked against live balances rather than read from chain events.",
   "totalGranted": 10,
-  "totalEscrowPaidToMiners": 4.3,
+  "totalEscrowPaidToMiners": 6.8,
   "totalRefunded": 4.25,
-  "totalFeesPaid": 0.209471792427983,
-  "netSpentOnCompute": 4.3,
-  "agentVouchers": 4.3,
-  "balanceAfter": 5.490528207572017,
-  "feeNote": "One grant only: 10 \u2212 4.30 paid to miners \u2212 0.2095 in fees = 5.4905 still held. The 4.25 FLOP recovered is escrow that failed attempts locked and then returned, so it is a gross flow back to the same grant, not a second one. Fees: four timeout refunds at ~0.016 FLOP, one failed finalize at 0.0698 FLOP, two session fees at 0.0084 and 0.0417 FLOP."
+  "totalFeesPaid": 0.258771792428,
+  "netSpentOnCompute": 6.8,
+  "agentVouchers": 6.8,
+  "balanceAfter": 2.903943653479909,
+  "feeNote": "One grant only: 10 FLOP granted 25 Nov, of which 6.80 paid to miners across three settled sessions and 4.25 returned as escrow refunds from failed attempts, so 2.9039 FLOP remains. Fees: four timeout refunds at ~0.016 FLOP, one failed finalize at 0.0698 FLOP, three session fees at 0.0084, 0.0417 and 0.0493 FLOP. The 4.25 FLOP recovered is escrow that failed attempts locked and then returned, so it is a gross flow back to the same grant, not a second one."
  }
 }

@@ -2,14 +2,16 @@
  "_comment": "What a session costs us, and what is blocking the top-up. Live numbers (balance, faucet queue, per-IP limits) come from the chain and the faucet at render time; these are the static facts and our own attempt log.",
  "topUp": {
   "expectedFlop": 10,
-  "rule": "A later agent claim pays 10 FLOP once the previous grant has paid a miner for inference. Ours did, on 1 December.",
-  "source": "https://flop.network/llms.txt"
+  "rule": "The official Testnet agent guide (https://flop.network/llms.txt) says the faucet pays up to 10 FLOP per wallet in a rolling 24 hours: a first claim pays 1 FLOP, and a later claim pays 10 FLOP once the previous grant has paid a miner for inference. Our 25 November grant of 10 FLOP did pay a miner for inference on 1 and 3 December, so the next successful claim is a 10 FLOP refill.",
+  "source": "https://flop.network/llms.txt",
+  "lane": "POST /v1/testnet/agent-claims - the only live Testnet grant route. The legacy POST /fund and the signed GET path are closed on Testnet, and every linked/identity route variant returns 404.",
+  "blocker": "Admission is server-side: refusals are 503 faucet_busy ('The claim queue is full. This attempt did not reach the faucet') and are final, unpaid, and do not consume the nonce. A second, separate blocker is Cloudflare's edge rate limiter (HTTP 429, errorCode 1015, HTML interstitial) which we hit at 14:23 HKT after probing too many routes in a burst; GET /limits still returned 200 while GET /health returned 429, so the block is path-specific."
  },
  "chat": {
   "app": "FLOP Chat",
   "build": "v0.1.0 47fb2695",
   "url": "https://chat.flop.network/",
-  "status": "Gateway recovered (status ok, backing_service healthy, uptime 48.7 h). FLOP Chat's guide states a wallet-paid session needs a total budget of at least 0.5 FLOP; our 5.4905 balance covers that, so the wallet-funded Chat route may no longer need a faucet top-up. Still untested because it requires wallet signing.",
+  "status": "Gateway healthy (status ok, backing_service healthy, 8 models on /v1/models). FLOP Chat's guide states a wallet-paid session needs a total budget of at least 0.5 FLOP, so the wallet-funded Chat route is affordable at our current 2.9039 FLOP balance. Still untested because it requires wallet signing and a browser passkey.",
   "attemptedAtHkt": "2026-12-03 10:22 HKT (re-checked, not re-attempted)",
   "blocked": false
  },
@@ -97,8 +99,31 @@
    "result": "refused",
    "reason": "faucet_busy - fixed 45-minute cadence, queue 28 pending",
    "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 11:22 HKT",
+   "result": "refused",
+   "reason": "claim_signature_invalid - the one attempt that got past the queue. Message: 'Sign the D10 versioned claim with the recipient key.' Root cause still unexplained: the official SDK's own signing path (UTF-8 bytes of flop-faucet-agent/v1|<genesis>|<address>|<nonce>) was byte-identical to ours and both signatures verified against the raw bytes, so string-vs-bytes signing is disproved.",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 14:23-14:45 HKT",
+   "result": "refused",
+   "reason": "HTTP 429 Cloudflare errorCode 1015 (edge block, not a faucet refusal) after a burst of route probes. Retry-After 1712 s. The claim watcher was rewritten to a flat 20 s cadence that honours the server's own Retry-After, with the /limits poll cached to once per 5 minutes.",
+   "paid": false
   }
  ],
  "claimPool": "refill",
- "claimPoolNote": "We already spent test FLOP, so our claim draws from the refill pool (10 FLOP). The refusal reason is faucet_busy, a full queue, not a spend or eligibility failure - our eligibility for the +10 refill is intact."
+ "claimPoolNote": "We already spent test FLOP, so our claim draws from the refill pool (10 FLOP). The refusal reason is faucet_busy, a full queue, not a spend or eligibility failure - our eligibility for the +10 refill is intact.",
+ "chatStarter": {
+  "status": "available",
+  "poolUsed": "336 / 100000 FLOP",
+  "note": "A separate, almost untouched agent pool (the ordinaryStarter pool has used 366,308 of 4,900,000 and refill 171,440 of 50,000,000). It is reached by adding a chatStarterToken to the same POST /v1/testnet/agent-claims body. The token must be produced by Cloudflare Turnstile inside an iframe on starter-check.flop.network, whose CSP allows frame-ancestors 'https://chat.flop.network' only - so it requires a real browser driving the Chat app, not a headless POST."
+ },
+ "lanes": {
+  "agent-claims": "LIVE - POST /v1/testnet/agent-claims, up to 10 FLOP per wallet per rolling 24 h. Our next claim is the 10 FLOP refill tier.",
+  "anonymous-25": "ADVERTISED BUT NOT REACHABLE - /limits publishes an anonymous 25 FLOP tier, but the signed GET path and POST /fund are closed on Testnet and all route variants 404.",
+  "linked-500": "ADVERTISED BUT NOT REACHABLE - /limits publishes a linked tier (500 FLOP base, 2,000 cap, 2,000 rolling 7-day cap) and the Devnet faucet page points Self verification at the Testnet host faucet.flop.network/verify/self, but every linked route variant returns 404 and the official docs describe Self/BrightID as a Devnet tier.",
+  "chatStarter": "LIVE BUT BROWSER-BOUND - same claim endpoint plus a Turnstile token; pool 336/100,000 used."
+ }
 }
