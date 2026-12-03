@@ -222,7 +222,7 @@ function buildRequirements(chain, net, history) {
       label: 'Demand from independent miners',
       requirement: 'Spend routed to a miner under common control, or circulated between wallets under common control, is not credited as demand.',
       status: 'done',
-      value: '2 independent miners, no wallet under our control',
+      value: `${new Set(settled.map((s) => s.miner).filter(Boolean)).size} independent miners, no wallet under our control`,
       source: 'https://flop.finance/testnet/',
     },
     {

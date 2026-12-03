@@ -265,8 +265,8 @@ header {
   align-self: flex-start;
 }
 .tab-panel { display: none; }
-.tab-panel.active { display: block; }
-.tab-panel.active > .panel:first-child { margin-top: var(--gutter); }
+.tab-panel.active { display: flex; flex-direction: column; gap: var(--gutter); }
+.tab-panel.active > :first-child { margin-top: var(--gutter); }
 
 /* ---------- tables §5.19 ---------- */
 table { width: 100%; border-collapse: collapse; }
@@ -444,9 +444,30 @@ tr.road-foot .t-xs { margin: 0 var(--sp-2); }
 
 /* ---------- misc ---------- */
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+.grid-2-wide { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--gutter); }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
 @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr; } }
-@media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 940px) { .grid-2, .grid-2-wide { grid-template-columns: 1fr; } }
+
+/* ---------- home A+B: flow bar, pool cards, voucher curve ---------- */
+.wallet-flow { padding-top: 0; }
+.pool-val {
+  font-size: var(--fs-16); line-height: var(--lh-20); font-weight: var(--w-500);
+  color: var(--t0); font-variant-numeric: tabular-nums; margin-bottom: var(--sp-3);
+}
+.pool-val span {
+  font-size: var(--fs-11); font-weight: var(--w-400); color: var(--t2); margin-left: var(--sp-2);
+}
+.panel-head .hint.st-done { color: var(--up); }
+.panel-head .hint.st-watch { color: var(--caution); }
+.panel-head .hint.st-blocked { color: var(--down); }
+.kv dd.st-done, .kv dd.st-done a { color: var(--up); }
+.kv dd.st-watch, .kv dd.st-watch a { color: var(--caution); }
+.kv dd.st-blocked, .kv dd.st-blocked a { color: var(--down); }
+.kv dd.st-unknown { color: var(--t2); }
+.kv dd a:hover { color: var(--t0); }
+.recent-foot td { padding: var(--sp-2) var(--inset); }
+.recent-foot-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
 .bar-row { display: grid; grid-template-columns: 150px 1fr 74px; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-2); font-size: var(--fs-12); }
 .bar-row .lbl { font-size: var(--fs-11); color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-row .track { height: 7px; background: var(--s3); border-radius: var(--r-tag); overflow: hidden; }

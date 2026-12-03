@@ -32,6 +32,7 @@
     <button class="tab active" role="tab" data-tab="home" aria-selected="true"><span class="tab-label">Home</span></button>
     <button class="tab" role="tab" data-tab="needs" aria-selected="false"><span class="tab-label">Airdrop needs</span><span class="tab-badge" id="tabNeedsBadge">—</span></button>
     <button class="tab" role="tab" data-tab="history" aria-selected="false"><span class="tab-label">Our history</span><span class="tab-badge" id="tabHistoryBadge">—</span></button>
+    <button class="tab" role="tab" data-tab="ops" aria-selected="false"><span class="tab-label">Ops &amp; fees</span></button>
     <button class="tab" role="tab" data-tab="network" aria-selected="false"><span class="tab-label">Network</span></button>
   </nav>
 
@@ -50,10 +51,54 @@
         <div class="stat"><div class="k">Paid to miners</div><div class="v pink" id="sSpent">—</div><div class="d" id="sSpentD">—</div></div>
         <div class="stat"><div class="k">Fees burned</div><div class="v down" id="sFees">—</div><div class="d" id="sFeesD">—</div></div>
       </div>
-      <div class="panel-body">
-        <div class="note" id="flowNote"></div>
+      <div class="panel-body wallet-flow" id="walletFlow"></div>
+    </div>
+
+    <div class="grid-3" id="poolsGrid"></div>
+
+    <div class="grid-2-wide">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Agent vouchers</h2>
+          <span class="hint" id="chartHint">—</span>
+        </div>
+        <div class="panel-body" id="voucherChart"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Next cycle &amp; triggers</h2>
+          <span class="hint" id="cycleHint">Auto 15:18 HKT</span>
+        </div>
+        <div class="panel-body" id="cycleBody"></div>
       </div>
     </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Recent activity</h2>
+        <span class="hint" id="recentHint">—</span>
+      </div>
+      <div class="panel-body flush">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px">When</th>
+              <th>Action</th>
+              <th>Counterparty</th>
+              <th class="num" style="width:100px">Amount</th>
+              <th style="width:92px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section><!-- /home -->
+
+  <!-- ===================== OPS & FEES ===================== -->
+  <section class="tab-panel" data-panel="ops">
 
     <div class="grid-2">
       <div class="panel">
@@ -81,7 +126,7 @@
       <div class="panel-body" id="costBody"></div>
     </div>
 
-  </section><!-- /home -->
+  </section><!-- /ops -->
 
   <!-- ===================== AIRDROP NEEDS ===================== -->
   <section class="tab-panel" data-panel="needs">

@@ -540,17 +540,35 @@
       "vouchersEarned": 0,
       "status": "refunded",
       "lesson": "When a cooperative settle fails, the SDK recovery path is not reliable - it submits with a signer that the node rejects. The dependable route is to check the channel state on chain and, if it is still Open with lockedComputeConsumed 0 and the SLA expired, submit computeChannel.timeout ourselves. That extrinsic is permissionless and needs only the payer key, and it refunds the escrow in full."
+    },
+    {
+      "at": "2026-12-03T10:40:40Z",
+      "atHkt": "2026-12-03 18:40 HKT",
+      "kind": "session_failed",
+      "outcome": "turn_timeout_escrow_refunded",
+      "model": "qwen/qwen3-8b",
+      "miner": "5HEqF5wgHFzUWH2eaY23gYMbjFvmxSm57aBXByEUEmXvGYuc",
+      "endpoint": "https://43.160.196.171.sslip.io",
+      "via": "offer",
+      "escrow": 2.2,
+      "channel": "0xf5c7d718550f7e9d90237450ee98f997379db0271fc175eb0864056d6835d316",
+      "label": "2.2 FLOP session on 0x55611 timed out at 60 s — escrow refunded in full",
+      "cause": "1,536 max-tokens on qwen/qwen3-8b exceeded the SDK 60 s turn deadline (60005 ms). SDK recovery completed TIMED_OUT_REFUNDED automatically.",
+      "impact": "2.20 FLOP escrow returned in full. Free balance 2.6540 -> 0.3686 -> 2.4166 FLOP (~0.2374 FLOP open+timeout fees). Vouchers unchanged at 16.7.",
+      "vouchersEarned": 0,
+      "status": "refunded",
+      "lesson": "Cap --max-tokens at 768 so turns finish safely inside the 60 s SDK transport timeout. Hold the remaining 2.42 FLOP to combine with tomorrow 15:18 HKT +10 FLOP refill into two clean ~6 FLOP qwen3-14b Tier-A sessions."
     }
   ],
   "derived": {
     "_comment": "Reconciled against live on-chain state at head 670424 (3 Dec 2026 17:07 HKT). The public testnet node prunes all block history, so these totals are reconstructed from local receipts and reconciled against the independent agent-voucher index rather than read from chain events.",
     "totalGranted": 20,
     "totalEscrowPaidToMiners": 16.7,
-    "totalRefunded": 19.8,
-    "totalFeesPaid": 0.646016,
+    "totalRefunded": 22,
+    "totalFeesPaid": 0.8834,
     "netSpentOnCompute": 16.7,
     "agentVouchers": 16.7,
-    "balanceAfter": 2.6539835402882614,
+    "balanceAfter": 2.4166,
     "feeNote": "Two grants of 10 FLOP each, 20 FLOP in total. Of that, 16.70 FLOP was paid to miners across four settled sessions and 19.90 FLOP came back as escrow refunds from six failed or abandoned attempts, so 2.654 FLOP remains. Agent vouchers track escrow paid 1:1 and now stand at 16.7, up from 4.3 before 3 December."
   }
 }

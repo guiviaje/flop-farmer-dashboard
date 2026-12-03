@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-03T09:27:47.685Z",
+  "generatedAt": "2026-12-03T10:41:27.158Z",
   "address": "5CFicJDy3UkDh39r5fAFiRBPxiBrhGxcXM4Z6EWoyH4KKY78",
   "network": "FLOP Testnet",
   "genesisHash": "0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800",
-  "head": 670424,
+  "head": 674933,
   "voucherEligibleBlock": 448897,
   "faucetSigner": "5CcDr5BcVWGqdyk7EK3S43PPd4E1yTFHPMGjtjqvRLttgXtw",
   "current": {
-    "freeFlop": 2.6539835402882614,
+    "freeFlop": 2.4166,
     "reservedFlop": 0,
     "nonce": 16,
     "agentVouchers": 16.7,
     "minerVouchers": 0
   },
   "networkTotals": {
-    "agentVoucherSupply": 578511.3600762953,
+    "agentVoucherSupply": 2213507.12,
     "agentVoucherHolders": 44873,
-    "minerVoucherSupply": 491734.6560648511,
+    "minerVoucherSupply": 1881481.05,
     "minerVoucherHolders": 620
   },
   "totals": {
     "grossInFlop": 20,
     "grossOutFlop": 16.7,
-    "feesPaidFlop": 0.646016,
+    "feesPaidFlop": 0.8834,
     "sessionsSettled": 4,
-    "refunds": 19.8,
+    "refunds": 22,
     "netMovementFlop": 3.3000000000000007,
     "note": "grossOutFlop is reconciled to the agent voucher total (16.7), which is the authoritative record of escrow actually paid to miners: vouchers accrue 1:1 with escrow settled and are read from the chain by an independent indexer. refunds is escrow that was locked and returned, so it is gross flow back to the same grants rather than new funding."
   },

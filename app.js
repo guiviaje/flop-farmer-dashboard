@@ -14,36 +14,269 @@ function statusWord(s) {
   return `<span class="st st-${esc(s)}">${esc(word)}</span>`;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtShortHkt(hkt) {
+  const m = String(hkt || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+  if (!m) return hkt || '—';
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[4]}`;
+}
+function fmtDayOnly(hkt) {
+  const m = String(hkt || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}`;
+}
+function fmtIsoHkt(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Hong_Kong', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(d);
+  const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+  return `${get('day')} ${get('month')} ${get('hour')}:${get('minute')}`;
+}
+function nextRefillInfo(s) {
+  const grants = (s.history?.funding || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const last = grants[grants.length - 1];
+  if (!last?.at) return { label: '—', ready: false };
+  const nextMs = Date.parse(last.at) + 86400 * 1000;
+  if (!Number.isFinite(nextMs)) return { label: '—', ready: false };
+  const ready = Date.now() >= nextMs;
+  return { label: ready ? 'Eligible now' : fmtIsoHkt(new Date(nextMs).toISOString()), ready };
+}
+
 // ---------------------------------------------------------------- our wallet
 function renderWallet(s) {
-  const L = s.ledger;  $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
-  $('sBalanceD').textContent = 'test FLOP, free and spendable';
+  const L = s.ledger;
+  $('sBalance').textContent = L.balance == null ? '—' : num(L.balance, 4);
+  $('sBalanceD').textContent = 'test FLOP, free';
   $('sVouchers').textContent = L.agentVouchers == null ? '—' : num(L.agentVouchers, 2);
   $('sVouchersD').textContent = L.agentVoucherTotal
-    ? `of ${int(Math.round(L.agentVoucherTotal))} network total · ${L.agentSharePct != null ? L.agentSharePct.toFixed(4) : '—'}% share`
+    ? `${L.agentSharePct != null ? L.agentSharePct.toFixed(4) : '—'}% of ${(L.agentVoucherTotal / 1e6).toFixed(2)}M`
     : 'network total unavailable';
   $('sSpent').textContent = num(L.spentOnCompute, 4);
-  $('sSpentD').textContent = `settled to ${L.sessionsSettled} independent miner${L.sessionsSettled === 1 ? '' : 's'}`;
+  const distinctMiners = new Set((s.history?.sessions || []).filter((x) => x.kind === 'session_settled' && x.miner).map((x) => x.miner)).size || L.sessionsSettled;
+  $('sSpentD').textContent = `${distinctMiners} independent miner${distinctMiners === 1 ? '' : 's'}`;
   $('sFees').textContent = num(L.fees, 4);
-  $('sFeesD').textContent = 'burned since inception';
-  $('walletHint').textContent = `since ${esc(s.ledger.since || '—')}`;
-
-  // grant → spend → fees → still free now reads as one coloured KPI row.
   const g = L.granted || 0;
-  const spent = L.spentOnCompute || 0;
-  const fees = L.fees || 0;
-  const left = L.balance == null ? 0 : L.balance;
-  const grant = s.history.funding[0];
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const gm = grant?.atHkt ? grant.atHkt.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
-  const grantDay = gm ? `${gm[3]} ${MONTHS[Number(gm[2]) - 1]}` : '';
-  $('sGranted').textContent = num(g, 4);
-  $('sGrantedD').textContent = grantDay ? `${grantDay}, once` : 'once';
+  $('sFeesD').textContent = g > 0 ? `${((L.fees || 0) / g * 100).toFixed(1)}% of grants` : 'burned since inception';
+  $('walletHint').textContent = `since ${fmtDayOnly(s.history?.funding?.[0]?.atHkt) || esc(s.ledger.since || '—')}`;
 
-  $('flowNote').innerHTML =
-    `One faucet grant of <b>${num(g, 2)}</b> test FLOP on <b>${esc(grant?.atHkt || '—')}</b> is the only FLOP we have ever received. ` +
-    `Since then: <b>${num(spent, 2)}</b> settled to miners, <b>${num(fees, 4)}</b> burned in fees, <b>${num(left, 2)}</b> still free. ` +
-    `Holding test FLOP earns nothing — only settled compute earns vouchers.`;
+  const grants = s.history.funding || [];
+  const lastGrant = grants[grants.length - 1];
+  const grantDay = fmtDayOnly(lastGrant?.atHkt);
+  $('sGranted').textContent = num(g, 4);
+  $('sGrantedD').textContent = grants.length > 1
+    ? `${grants.length} grants · ${grantDay || '—'}`
+    : (grantDay ? `${grantDay}, once` : 'once');
+
+  // Compact FLOP conversion flow bar (§5.23) — zero prose
+  const spent = Math.max(0, L.spentOnCompute || 0);
+  const fees = Math.max(0, L.fees || 0);
+  const left = Math.max(0, L.balance == null ? 0 : L.balance);
+  const denom = Math.max(g, spent + fees + left, 0.0001);
+  const pSpent = (spent / denom) * 100;
+  const pFees = (fees / denom) * 100;
+  const pLeft = (left / denom) * 100;
+  const flowEl = $('walletFlow');
+  if (flowEl) {
+    flowEl.innerHTML = `
+      <div class="flowbar">
+        <div class="flowbar-line">
+          <div class="fb-miner" style="flex:${spent}">${pSpent >= 14 ? `${num(spent, 2)} vouchers` : ''}</div>
+          <div class="fb-fee" style="flex:${fees}">${pFees >= 10 ? num(fees, 2) : ''}</div>
+          <div class="fb-left" style="flex:${left}">${pLeft >= 10 ? `${num(left, 2)} free` : ''}</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--pink)"></i>Vouchers <b>${num(spent, 2)} (${pSpent.toFixed(1)}%)</b></span>
+        <span><i style="background:var(--down)"></i>Fees <b>${num(fees, 2)} (${pFees.toFixed(1)}%)</b></span>
+        <span><i style="background:var(--up)"></i>Free <b>${num(left, 2)} (${pLeft.toFixed(1)}%)</b></span>
+      </div>`;
+  }
+}
+
+// -------------------------------------------------------------- home: 3 genesis pools (Option B)
+function renderPools(s) {
+  const el = $('poolsGrid');
+  if (!el) return;
+  const L = s.ledger || {};
+  const refill = nextRefillInfo(s);
+  const m = s.network?.faucet?.sponsor?.miner;
+  const sponsorText = m
+    ? `${m.status === 'open' ? 'Open' : esc(m.status)} · ${int(m.capacity?.used)} / ${int(m.capacity?.max)}`
+    : 'Unavailable';
+  const sponsorCls = m && m.status === 'open' ? 'st-done' : 'st-watch';
+  const shareText = L.agentSharePct != null ? `${L.agentSharePct.toFixed(4)}% raw` : '—';
+
+  el.innerHTML = `
+    <div class="panel">
+      <div class="panel-head"><h2>Agent pool · 1.2B</h2><span class="hint st-done">Active</span></div>
+      <div class="panel-body">
+        <div class="pool-val">${num(L.agentVouchers, 2)}<span>vouchers</span></div>
+        <dl class="kv">
+          <dt>Genesis liquid</dt><dd>0% (3:1 spend)</dd>
+          <dt>Network share</dt><dd>${esc(shareText)}</dd>
+          <dt>Next refill</dt><dd class="${refill.ready ? 'st-done' : ''}">${esc(refill.label)}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Miner pool · 1.2B</h2><span class="hint st-watch">Standby</span></div>
+      <div class="panel-body">
+        <div class="pool-val">96 GB<span>M3 Ultra</span></div>
+        <dl class="kv">
+          <dt>Genesis liquid</dt><dd>25% + 1:1 earn</dd>
+          <dt>Sponsor lane</dt><dd class="${sponsorCls}">${sponsorText}</dd>
+          <dt>Trigger</dt><dd class="st-watch"><a href="https://github.com/flop-labs/network/issues/268" target="_blank" rel="noopener">Mac/MLX #268</a></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Ecosystem · 800M</h2><span class="hint st-done">Submitted</span></div>
+      <div class="panel-body">
+        <div class="pool-val">#2627<span>GitHub live</span></div>
+        <dl class="kv">
+          <dt>Capital cost</dt><dd>$0</dd>
+          <dt>Track</dt><dd>Policy &amp; bugs</dd>
+          <dt>Submission</dt><dd class="st-done"><a href="https://github.com/flop-labs/network/issues/2627" target="_blank" rel="noopener">flop-labs/network#2627</a></dd>
+        </dl>
+      </div>
+    </div>`;
+}
+
+// -------------------------------------------------------------- home: voucher curve (Option A)
+function renderVoucherChart(s) {
+  const el = $('voucherChart');
+  if (!el) return;
+  const settled = (s.history?.sessions || [])
+    .filter((x) => x.kind === 'session_settled' && (x.vouchersEarned || 0) > 0)
+    .slice()
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+
+  let cum = 0;
+  const pts = settled.map((x) => {
+    cum = Number((cum + (x.vouchersEarned || 0)).toFixed(2));
+    return { v: cum, label: fmtDayOnly(x.atHkt) || '—' };
+  });
+  const nowV = s.ledger?.agentVouchers != null ? Number(s.ledger.agentVouchers) : cum;
+  if (!pts.length) pts.push({ v: nowV, label: 'Now' });
+  else pts[pts.length - 1].v = nowV;
+
+  const bal = s.ledger?.balance ?? 0;
+  const nextSweep = Math.max(0, Number((bal + 10 - 0.35).toFixed(1)));
+  const estNext = Number((nowV + nextSweep).toFixed(1));
+  const maxY = Math.max(30, Math.ceil((estNext * 1.12) / 5) * 5);
+
+  const W = 560, H = 152, x0 = 32, x1 = 544, y0 = 18, y1 = 124;
+  const totalCols = pts.length + 1;
+  const xAt = (i) => x0 + ((x1 - x0) * i) / Math.max(1, totalCols - 1);
+  const yAt = (v) => y1 - ((y1 - y0) * Math.min(v, maxY)) / maxY;
+
+  const poly = pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.v).toFixed(1)}`).join(' ');
+  const lastX = xAt(pts.length - 1);
+  const lastY = yAt(pts[pts.length - 1].v);
+  const estX = xAt(pts.length);
+  const estY = yAt(estNext);
+
+  const dots = pts.map((p, i) => {
+    const cx = xAt(i).toFixed(1), cy = yAt(p.v).toFixed(1);
+    const isLast = i === pts.length - 1;
+    const lbl = i === 0 || isLast || pts.length <= 5 ? `<text x="${cx}" y="144" fill="#8f8f8f" font-size="11" text-anchor="${i === 0 ? 'start' : 'middle'}">${esc(isLast ? 'Now' : p.label)}</text>` : '';
+    const valLbl = isLast ? `<text x="${cx}" y="${(Number(cy) - 9).toFixed(1)}" fill="#e8e8e8" font-size="11" text-anchor="middle">${num(p.v, 1)}</text>` : '';
+    return `<circle cx="${cx}" cy="${cy}" r="${isLast ? 3.5 : 2.5}" fill="#e8e8e8"/>${valLbl}${lbl}`;
+  }).join('');
+
+  $('chartHint').textContent = `${num(nowV, 2)} live · next sweep +${num(nextSweep, 1)}`;
+  el.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">
+      <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#1c1c1c" stroke-width="1"/>
+      <line x1="${x0}" y1="${((y0 + y1) / 2).toFixed(1)}" x2="${x1}" y2="${((y0 + y1) / 2).toFixed(1)}" stroke="#1c1c1c" stroke-width="1"/>
+      <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#1c1c1c" stroke-width="1"/>
+      <text x="${x0 - 8}" y="${y0 + 4}" fill="#8f8f8f" font-size="11" text-anchor="end">${maxY}</text>
+      <text x="${x0 - 8}" y="${((y0 + y1) / 2 + 4).toFixed(1)}" fill="#8f8f8f" font-size="11" text-anchor="end">${Math.round(maxY / 2)}</text>
+      <text x="${x0 - 8}" y="${y1 + 4}" fill="#8f8f8f" font-size="11" text-anchor="end">0</text>
+      <polyline fill="none" stroke="#e8e8e8" stroke-width="1.5" points="${poly}"/>
+      <line x1="${lastX.toFixed(1)}" y1="${lastY.toFixed(1)}" x2="${estX.toFixed(1)}" y2="${estY.toFixed(1)}" stroke="#00bc84" stroke-width="1.5" stroke-dasharray="3 3"/>
+      ${dots}
+      <circle cx="${estX.toFixed(1)}" cy="${estY.toFixed(1)}" r="3.5" fill="#00bc84"/>
+      <text x="${estX.toFixed(1)}" y="${Math.max(12, estY - 8).toFixed(1)}" fill="#00bc84" font-size="11" text-anchor="end">${num(estNext, 1)} est</text>
+      <text x="${estX.toFixed(1)}" y="144" fill="#8f8f8f" font-size="11" text-anchor="end">Next</text>
+    </svg>`;
+}
+
+// -------------------------------------------------------------- home: next cycle & triggers (Option A)
+function renderCycle(s) {
+  const el = $('cycleBody');
+  if (!el) return;
+  const refill = nextRefillInfo(s);
+  const bal = s.ledger?.balance ?? 0;
+  const reserveOk = bal >= 0.35;
+  const rows = [
+    ['Next +10 FLOP refill', esc(refill.label), refill.ready ? 'st-done' : ''],
+    ['Gas reserve floor', `${num(bal, 2)} / 0.35 FLOP`, reserveOk ? '' : 'st-blocked'],
+    ['Mac M3 Ultra miner', '<a href="https://github.com/flop-labs/network/issues/268" target="_blank" rel="noopener">Watching #268</a>', 'st-watch'],
+    ['Self verified faucet', 'Not open', 'st-unknown'],
+    ['Ecosystem submission', '<a href="https://github.com/flop-labs/network/issues/2627" target="_blank" rel="noopener">Issue #2627</a>', 'st-done'],
+  ];
+  el.innerHTML = `<dl class="kv">${rows.map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd class="${cls}">${v}</dd>`).join('')}</dl>`;
+}
+
+// -------------------------------------------------------------- home: compact 5-row recent activity (Option A)
+function renderRecent(s) {
+  const el = $('recentBody');
+  if (!el) return;
+  const items = [];
+  for (const f of s.history?.funding || []) {
+    items.push({
+      at: f.at,
+      when: fmtShortHkt(f.atHkt),
+      action: f.tier === 'agent_refill' ? 'Faucet refill' : 'Faucet grant',
+      counterparty: f.tier === 'agent_refill' ? 'Refill pool' : 'Anon tier',
+      amount: `+${num(f.amount, 2)}`,
+      status: 'Paid',
+      stCls: 'st-done',
+      tx: f.tx,
+    });
+  }
+  for (const x of s.history?.sessions || []) {
+    if (x.kind === 'watch') continue;
+    let action = x.model ? `Inference · ${x.model.replace(/^qwen\//i, '')}` : (x.outcome || x.kind);
+    if (x.kind === 'escrow_recovery') action = 'Escrow refund';
+    if (x.kind === 'tooling_blocked') action = x.outcome === 'faucet_busy' ? 'Faucet claim' : (x.outcome || 'Blocked');
+    const cp = x.endpoint
+      ? x.endpoint.replace(/^https?:\/\//, '').split('/')[0]
+      : (x.miner ? shortAddr(x.miner) : 'Faucet / network');
+    const amtVal = x.escrow != null ? num(x.escrow, 2) : (x.amount != null ? num(x.amount, 2) : '—');
+    const stMap = {
+      settled: ['Settled', 'st-done'],
+      refunded: ['Refunded', 'st-watch'],
+      recovered: ['Recovered', 'st-done'],
+      fixed: ['Fixed', 'st-done'],
+      blocked: ['Blocked', 'st-blocked'],
+    };
+    const [status, stCls] = stMap[x.status] || [x.status || '—', 'st-unknown'];
+    items.push({ at: x.at, when: fmtShortHkt(x.atHkt), action, counterparty: cp, amount: amtVal, status, stCls, tx: x.settleTx || x.tx });
+  }
+  items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const top = items.slice(0, 5);
+  $('recentHint').textContent = `${top.length} of ${items.length} events`;
+
+  const rows = top.map((r) => `<tr>
+    <td class="date">${esc(r.when)}</td>
+    <td>${esc(r.action)}${r.tx ? ` · <a href="https://testnet.flopscan.io/tx/${esc(r.tx)}" target="_blank" rel="noopener">tx</a>` : ''}</td>
+    <td class="t-dim">${esc(r.counterparty)}</td>
+    <td class="num">${esc(r.amount)}</td>
+    <td><span class="st ${r.stCls}">${esc(r.status)}</span></td>
+  </tr>`).join('');
+
+  const foot = `<tr class="recent-foot"><td colspan="5"><div class="recent-foot-inner">
+    <button class="link-btn" data-goto="history">Full activity timeline (${items.length})</button>
+    <button class="link-btn" data-goto="ops">Verbose run notes &amp; fee rules</button>
+  </div></td></tr>`;
+  el.innerHTML = rows + foot;
 }
 
 // -------------------------------------------------------------- cost of a session
@@ -65,7 +298,7 @@ function renderCost(s) {
     ['Turns we can afford', turns == null ? '—' : int(turns), turns != null && turns < 2 ? 'not enough for a multi-turn Agent run' : ''],
     ['Top-up owed by the faucet', top.expectedFlop ? `${top.expectedFlop} FLOP` : '—', pending != null ? `queue ${pending}` : ''],
     ['Our claim pool', esc(f.claimPool || '—'), esc(f.claimPoolNote || '')],
-    ['Our last claim', last ? esc(last.reason || 'refused') : '—', last ? `${esc(last.atHkt)} · nothing paid` : ''],
+    ['Our last claim', last ? esc(last.reason || (last.paid ? 'paid' : 'refused')) : '—', last ? `${esc(last.atHkt)} · ${last.paid ? `paid +${last.amount || 10} FLOP` : 'nothing paid'}` : ''],
     ['FLOP Chat', chat.status ? esc(chat.build || '') : '—', chat.status ? esc(chat.status) : ''],
   ];
 
@@ -91,7 +324,7 @@ function renderLatestRun(s) {
     return;
   }
   const st = run.status === 'settled' ? 'done' : run.status === 'blocked' ? 'blocked' : run.status === 'recovered' ? 'done' : 'watch';
-  const word = { done: 'Settled', blocked: 'Blocked', watch: 'Watch', failed: 'Failed', fixed: 'Fixed', recovered: 'Recovered' }[run.status] || run.status;
+  const word = { done: 'Settled', settled: 'Settled', refunded: 'Refunded', blocked: 'Blocked', watch: 'Watch', failed: 'Failed', fixed: 'Fixed', recovered: 'Recovered' }[run.status] || run.status;
   const tx = run.settleTx || run.tx;
   const txLink = tx ? ` · <a href="https://testnet.flopscan.io/tx/${esc(tx)}" target="_blank" rel="noopener">tx</a>` : '';
   const cause = run.cause ? `<div class="run-line"><span class="run-k">Cause</span>${esc(run.cause)}</div>` : '';
@@ -408,6 +641,10 @@ function renderAll(s) {
   STATE = s;
   renderHeader(s);
   renderWallet(s);
+  renderPools(s);
+  renderVoucherChart(s);
+  renderCycle(s);
+  renderRecent(s);
   renderLatestRun(s);
   renderStillOpen(s);
   renderRequirements(s);
@@ -591,7 +828,7 @@ async function liveRefresh() {
 }
 
 // ---- tabs -------------------------------------------------------------------
-const TABS = ['home', 'needs', 'history', 'network'];
+const TABS = ['home', 'needs', 'history', 'ops', 'network'];
 
 function showTab(name) {
   if (!TABS.includes(name)) name = 'home';
