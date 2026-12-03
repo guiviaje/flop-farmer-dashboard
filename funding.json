@@ -1,98 +1,104 @@
 {
-  "_comment": "What a session costs us, and what is blocking the top-up. Live numbers (balance, faucet queue, per-IP limits) come from the chain and the faucet at render time; these are the static facts and our own attempt log.",
-  "topUp": {
-    "expectedFlop": 10,
-    "rule": "A later agent claim pays 10 FLOP once the previous grant has paid a miner for inference. Ours did, on 1 December.",
-    "source": "https://flop.network/llms.txt"
+ "_comment": "What a session costs us, and what is blocking the top-up. Live numbers (balance, faucet queue, per-IP limits) come from the chain and the faucet at render time; these are the static facts and our own attempt log.",
+ "topUp": {
+  "expectedFlop": 10,
+  "rule": "A later agent claim pays 10 FLOP once the previous grant has paid a miner for inference. Ours did, on 1 December.",
+  "source": "https://flop.network/llms.txt"
+ },
+ "chat": {
+  "app": "FLOP Chat",
+  "build": "v0.1.0 47fb2695",
+  "url": "https://chat.flop.network/",
+  "status": "Gateway recovered (status ok, backing_service healthy, uptime 48.7 h). FLOP Chat's guide states a wallet-paid session needs a total budget of at least 0.5 FLOP; our 5.4905 balance covers that, so the wallet-funded Chat route may no longer need a faucet top-up. Still untested because it requires wallet signing.",
+  "attemptedAtHkt": "2026-12-03 10:22 HKT (re-checked, not re-attempted)",
+  "blocked": false
+ },
+ "claims": [
+  {
+   "atHkt": "2026-12-02 17:09 HKT",
+   "result": "refused",
+   "reason": "faucet_busy",
+   "paid": false
   },
-  "chat": {
-    "app": "FLOP Chat",
-    "build": "v0.1.0 47fb2695",
-    "url": "https://chat.flop.network/",
-    "status": "Wallet connected (5CFi...KY78). Agent run refused: network fees above the available wallet balance.",
-    "attemptedAtHkt": "2026-12-02 17:15 HKT",
-    "blocked": true
+  {
+   "atHkt": "2026-12-02 19:07 HKT",
+   "result": "refused",
+   "reason": "faucet_busy (9 spaced attempts), then HTTP 429 rate limit",
+   "paid": false
   },
-  "claims": [
-    {
-      "atHkt": "2026-12-02 17:09 HKT",
-      "result": "refused",
-      "reason": "faucet_busy",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-02 19:07 HKT",
-      "result": "refused",
-      "reason": "faucet_busy (9 spaced attempts), then HTTP 429 rate limit",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-02 20:17 HKT",
-      "result": "refused",
-      "reason": "HTTP 429 - Cloudflare error 1015 on the claim path (edge block, our IP)",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-02 21:27 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - block had cleared, request reached the faucet: 'The claim queue is full'",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-02 22:39 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - queue full (retry-after 1s), request did not reach the faucet",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-02 23:24 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - queue 28 pending, request did not reach the faucet",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 03:44 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - queue 17 pending, still refused: pendingGrants does not gate admission",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 04:37 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - queue 57 pending, watcher v7 now attempts on a fixed 45-minute cadence",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 05:22 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - fixed 45-minute cadence, queue 57 pending",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 06:07 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - fixed 45-minute cadence, queue 51 pending",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 06:52 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - fixed 45-minute cadence, queue 56 pending",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 08:22 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - fixed 45-minute cadence, queue 28 pending",
-      "paid": false
-    },
-    {
-      "atHkt": "2026-12-03 09:07 HKT",
-      "result": "refused",
-      "reason": "faucet_busy - fixed 45-minute cadence, queue 56 pending",
-      "paid": false
-    }
-  ],
-  "claimPool": "refill",
-  "claimPoolNote": "We already spent test FLOP, so our claim draws from the refill pool (10 FLOP). The faucet also requires 0.5 FLOP of spend since the last grant - we have 4.3."
+  {
+   "atHkt": "2026-12-02 20:17 HKT",
+   "result": "refused",
+   "reason": "HTTP 429 - Cloudflare error 1015 on the claim path (edge block, our IP)",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-02 21:27 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - block had cleared, request reached the faucet: 'The claim queue is full'",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-02 22:39 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - queue full (retry-after 1s), request did not reach the faucet",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-02 23:24 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - queue 28 pending, request did not reach the faucet",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 03:44 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - queue 17 pending, still refused: pendingGrants does not gate admission",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 04:37 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - queue 57 pending, watcher v7 now attempts on a fixed 45-minute cadence",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 05:22 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - fixed 45-minute cadence, queue 57 pending",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 06:07 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - fixed 45-minute cadence, queue 51 pending",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 06:52 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - fixed 45-minute cadence, queue 56 pending",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 08:22 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - fixed 45-minute cadence, queue 28 pending",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 09:07 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - fixed 45-minute cadence, queue 56 pending",
+   "paid": false
+  },
+  {
+   "atHkt": "2026-12-03 09:52 HKT",
+   "result": "refused",
+   "reason": "faucet_busy - fixed 45-minute cadence, queue 28 pending",
+   "paid": false
+  }
+ ],
+ "claimPool": "refill",
+ "claimPoolNote": "We already spent test FLOP, so our claim draws from the refill pool (10 FLOP). The refusal reason is faucet_busy, a full queue, not a spend or eligibility failure - our eligibility for the +10 refill is intact."
 }
