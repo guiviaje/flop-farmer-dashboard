@@ -418,6 +418,18 @@
       "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT. The deploy workflow now verifies the published page directly, so a green run means the live page really carries this build.",
       "status": "blocked",
       "lesson": "A visible counter that rises and falls with the thing you are waiting for is still not proof of what gates it: the queue fell to 28 and the refusal did not change."
+    },
+    {
+      "at": "2026-12-03T01:36:00Z",
+      "atHkt": "2026-12-03 09:36 HKT",
+      "kind": "tooling_blocked",
+      "outcome": "faucet_busy",
+      "label": "Ninth refusal in a row; nothing else moving",
+      "cause": "Watcher v7 attempted at 09:07 HKT and was refused 503 faucet_busy for the ninth time in a row, with the queue back up to 56 pending. No new official posts: flop_labs still last posted 16:40 HKT on 2 December, CryptoHayes' only new post remains last night's general crypto essay, and the community search returned the same third-party guides.",
+      "impact": "No grant, nothing charged, balance unchanged at 5.4905 FLOP, nonce 9. Chain head 643,247, 11 peers, gateway ok with all dependencies healthy, genesis re-verified at block zero, faucet open with 56 pending grants and 484,849 of the 11,000,000 daily cap used. The chatStarter pool's used counter fell from 515 to 239, which looks like a rolling-window reset on FLOP Labs' side rather than anything we did.",
+      "recovery": "The watcher keeps attempting every 45 minutes until its budget ends around 16:40 HKT; the monitoring watch continues hourly to 05:35 HKT on 4 December.",
+      "status": "blocked",
+      "lesson": "A counter that falls without our involvement is a window rolling over, not a signal that something we did changed - the chatStarter pool dropped on its own schedule."
     }
   ],
   "derived": {
