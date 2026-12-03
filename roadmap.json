@@ -1,190 +1,190 @@
 {
-  "_comment": "Official Testnet change roadmap announced by @flop_labs on 2026-12-02 08:40:54Z (16:40 HKT). Announced only - FLOP Labs said each change ships later with its own announcement, so status flips to 'shipped' only when we observe it live.",
-  "source": "https://x.com/flop_labs/status/2128408034397528293 (3 December update) and https://x.com/flop_labs/status/2128046738057605554 (2 December roadmap)",
-  "announcedAtHkt": "2026-12-02 16:40 HKT (roadmap) and 2026-12-03 16:36 HKT (daily update)",
-  "items": [
-    {
-      "id": "faucet-limit",
-      "group": "Faucet",
-      "change": "Much higher daily limit",
-      "status": "shipped",
-      "ours": "SHIPPED, observed live on 3 December: the shared daily cap rose from 11,000,000 to 55,000,000 FLOP (495,403/11,000,000 -> 544,540/55,000,000 used). Confirmed again by the official 3 December update, which announces the higher daily limit and the two pools as live.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "shippedAtHkt": "2026-12-03 14:53",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "faucet-pools",
-      "group": "Faucet",
-      "change": "Two separate pools: new wallets, and wallets that already used their test FLOP",
-      "status": "shipped",
-      "ours": "SHIPPED. Three pools are live and distinguishable in /limits: ordinaryStarter (new wallets, 380,210/4,900,000), refill (wallets that already used their FLOP - our lane, 172,520/50,000,000), and chatStarter (340/100,000, needs a browser Turnstile token). The official 3 December update confirms the higher daily limit and the two pools: one for new wallets and one for wallets that already used their test FLOP.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "shippedAtHkt": "2026-12-02 19:13",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "public-api",
-      "group": "Miner demand",
-      "change": "Free public inference API, unscored - miners earn for serving it, agents do not",
-      "status": "announced",
-      "ours": "STILL UP NEXT per the official 3 December update (\"Next: the free public API, which we are setting up now\"). Miner-side demand only; no voucher for us.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "chat-vouchers",
-      "group": "Miner demand",
-      "change": "FLOP Chat: passkey wallets earn Agent vouchers as you go",
-      "status": "announced",
-      "ours": "SHIPPED per the official 3 December update: \"Flop Chat now works with your own wallet. Connect it at chat.flop.network and earn Agent vouchers as you chat.\" This is our route to Agent vouchers without inference spend. It still needs a browser passkey wallet at chat.flop.network plus a Cloudflare Turnstile token for the chatStarter pool, so it is not yet exercised by us.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "broker-free",
-      "group": "Miner demand",
-      "change": "Free compute for brokers during Testnet",
-      "status": "announced",
-      "ours": "Only if we run a broker.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554"
-    },
-    {
-      "id": "larger-models",
-      "group": "Miner demand",
-      "change": "Larger models, so bigger GPUs have more to serve",
-      "status": "announced",
-      "ours": "Not relevant to the agent path.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554"
-    },
-    {
-      "id": "no-self-mining",
-      "group": "Rewards",
-      "change": "No self-mining on Testnet: agents cannot send inference to a miner of their choice",
-      "status": "announced",
-      "ours": "STILL UP NEXT per the official 3 December update, sequenced after lower settlement fees. Note this matters for us: it would formalise the independence rule we already follow, where we never pay the same miner twice and avoid the recycling pattern flagged in issue #2560.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "fixed-pricing",
-      "group": "Rewards",
-      "change": "Fixed pricing - inference settles at the network's fixed price",
-      "status": "announced",
-      "ours": "Would make our session cost predictable instead of metered.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554"
-    },
-    {
-      "id": "miner-topup",
-      "group": "Miners and validators",
-      "change": "Test FLOP top-up for active miners",
-      "status": "shipped",
-      "ours": "SHIPPED per the official 3 December update: \"The test $ FLOP top-up for active miners has gone out.\" This is miner-side funding, not ours - we are an agent, not a miner, so it does not raise our balance.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "shippedAtHkt": "2026-12-03 16:36 HKT",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "lower-fees",
-      "group": "Miners and validators",
-      "change": "Lower settlement fees to follow",
-      "status": "announced",
-      "ours": "STILL UP NEXT per the official 3 December update: \"Lower settlement fees for miners, followed by the Testnet rule against self-mining.\" We have not observed either live yet.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554",
-      "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "node-upgrade",
-      "group": "Miners and validators",
-      "change": "Validator node upgrade that reduces node traffic",
-      "status": "shipped",
-      "ours": "Live since 2026-12-02 15:05 HKT: node 1.1.0-4dd8afa11b2, bundle .4.",
-      "announcedAtHkt": "2026-12-02 15:05",
-      "shippedAtHkt": "2026-12-02 15:05",
-      "postLabel": "node post",
-      "source": "https://x.com/flop_labs/status/2128022720738935216"
-    },
-    {
-      "id": "miner-guide",
-      "group": "Miners and validators",
-      "change": "Reference setup guide for miners",
-      "status": "announced",
-      "ours": "Only if we run a miner.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554"
-    },
-    {
-      "id": "more-hardware",
-      "group": "Miners and validators",
-      "change": "Support for more hardware, starting with Mac and AMD",
-      "status": "announced",
-      "ours": "Would let a Mac serve inference.",
-      "announcedAtHkt": "2026-12-02 16:40",
-      "postLabel": "roadmap post",
-      "source": "https://x.com/flop_labs/status/2128046738057605554"
-    },
-    {
-      "id": "payment-modes-guide",
-      "group": "Docs",
-      "change": "New payment modes guide with diagrams at docs.flop.network",
-      "status": "shipped",
-      "ours": "SHIPPED per the official 3 December update. We have not read the guide yet; it is the most likely place to find an authoritative explanation of how escrow is converted into vouchers versus burned, which is the one number we have been reconstructing from balance deltas.",
-      "announcedAtHkt": "2026-12-03 16:36 HKT",
-      "postLabel": "3 December update post",
-      "source": "https://x.com/flop_labs/status/2128408034397528293",
-      "shippedAtHkt": "2026-12-03 16:36 HKT"
-    },
-    {
-      "id": "validator-onboarding",
-      "group": "Validators",
-      "change": "Validator onboarding resumed; applicants should check their GitHub application for comments",
-      "status": "shipped",
-      "ours": "SHIPPED per the official 3 December update. Not our lane - we are an agent, not a validator applicant - but it explains the faucet health status showing a low-balance sponsor validator and an automatic_full sponsor miner, which is a network-side constraint on grant throughput.",
-      "announcedAtHkt": "2026-12-03 16:36 HKT",
-      "postLabel": "3 December update post",
-      "source": "https://x.com/flop_labs/status/2128408034397528293",
-      "shippedAtHkt": "2026-12-03 16:36 HKT"
-    },
-    {
-      "id": "miner-calibration",
-      "group": "Miner supply",
-      "change": "Miner worker update completing calibration for miners still waiting on it",
-      "status": "announced",
-      "ours": "STILL UP NEXT per the official 3 December update. Directly relevant to us: a miner with no completed calibration cannot serve inference at all, and calibration is what a miner's /session/info reports as ready. Several miners in the offer book advertise offers while offering no capacity, so more calibrated miners should widen the pool of usable endpoints.",
-      "announcedAtHkt": "2026-12-03 16:36 HKT",
-      "postLabel": "3 December update post",
-      "source": "https://x.com/flop_labs/status/2128408034397528293"
-    },
-    {
-      "id": "more-models",
-      "group": "Models",
-      "change": "More models, including one built for coding",
-      "status": "announced",
-      "ours": "STILL UP NEXT per the official 3 December update. More models means more offer books per model hash; a coding model in particular would let us use a cheaper, faster endpoint for the short turns that fit inside the SDK's 60 s turn deadline.",
-      "announcedAtHkt": "2026-12-03 16:36 HKT",
-      "postLabel": "3 December update post",
-      "source": "https://x.com/flop_labs/status/2128408034397528293"
-    }
-  ]
+ "_comment": "Official Testnet change roadmap announced by @flop_labs on 2026-12-02 08:40:54Z (16:40 HKT). Announced only - FLOP Labs said each change ships later with its own announcement, so status flips to 'shipped' only when we observe it live.",
+ "source": "https://x.com/flop_labs/status/2128408034397528293 (3 December update) and https://x.com/flop_labs/status/2128046738057605554 (2 December roadmap)",
+ "announcedAtHkt": "2026-12-02 16:40 HKT (roadmap) and 2026-12-03 16:36 HKT (daily update)",
+ "items": [
+  {
+   "id": "faucet-limit",
+   "group": "Faucet",
+   "change": "Much higher daily limit",
+   "status": "shipped",
+   "ours": "SHIPPED, observed live on 3 December: the shared daily cap rose from 11,000,000 to 55,000,000 FLOP (495,403/11,000,000 -> 544,540/55,000,000 used). Confirmed again by the official 3 December update, which announces the higher daily limit and the two pools as live.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "shippedAtHkt": "2026-12-03 14:53",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "faucet-pools",
+   "group": "Faucet",
+   "change": "Two separate pools: new wallets, and wallets that already used their test FLOP",
+   "status": "shipped",
+   "ours": "SHIPPED. Three pools are live and distinguishable in /limits: ordinaryStarter (new wallets, 380,210/4,900,000), refill (wallets that already used their FLOP - our lane, 172,520/50,000,000), and chatStarter (340/100,000, needs a browser Turnstile token). The official 3 December update confirms the higher daily limit and the two pools: one for new wallets and one for wallets that already used their test FLOP.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "shippedAtHkt": "2026-12-02 19:13",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "public-api",
+   "group": "Miner demand",
+   "change": "Free public inference API, unscored - miners earn for serving it, agents do not",
+   "status": "announced",
+   "ours": "STILL UP NEXT per the official 3 December update (\"Next: the free public API, which we are setting up now\"). Miner-side demand only; no voucher for us.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "chat-vouchers",
+   "group": "Miner demand",
+   "change": "FLOP Chat: passkey wallets earn Agent vouchers as you go",
+   "status": "announced",
+   "ours": "SHIPPED per the official 3 December update: \"Flop Chat now works with your own wallet. Connect it at chat.flop.network and earn Agent vouchers as you chat.\" This is our route to Agent vouchers without inference spend. It still needs a browser passkey wallet at chat.flop.network plus a Cloudflare Turnstile token for the chatStarter pool, so it is not yet exercised by us.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "broker-free",
+   "group": "Miner demand",
+   "change": "Free compute for brokers during Testnet",
+   "status": "announced",
+   "ours": "Only if we run a broker.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
+  },
+  {
+   "id": "larger-models",
+   "group": "Miner demand",
+   "change": "Larger models, so bigger GPUs have more to serve",
+   "status": "announced",
+   "ours": "Not relevant to the agent path.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
+  },
+  {
+   "id": "no-self-mining",
+   "group": "Rewards",
+   "change": "No self-mining on Testnet: agents cannot send inference to a miner of their choice",
+   "status": "announced",
+   "ours": "STILL UP NEXT per the official 3 December update, sequenced after lower settlement fees. Note this matters for us: it would formalise the independence rule we already follow, where we never pay the same miner twice and avoid the recycling pattern flagged in issue #2560.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "fixed-pricing",
+   "group": "Rewards",
+   "change": "Fixed pricing - inference settles at the network's fixed price",
+   "status": "announced",
+   "ours": "Would make our session cost predictable instead of metered.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
+  },
+  {
+   "id": "miner-topup",
+   "group": "Miners and validators",
+   "change": "Test FLOP top-up for active miners",
+   "status": "shipped",
+   "ours": "SHIPPED per the official 3 December update: \"The test $ FLOP top-up for active miners has gone out.\" This is miner-side funding, not ours - we are an agent, not a miner, so it does not raise our balance.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "shippedAtHkt": "2026-12-03 16:36 HKT",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "lower-fees",
+   "group": "Miners and validators",
+   "change": "Lower settlement fees to follow",
+   "status": "announced",
+   "ours": "STILL UP NEXT per the official 3 December update: \"Lower settlement fees for miners, followed by the Testnet rule against self-mining.\" We have not observed either live yet.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554",
+   "confirmedByPost": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "node-upgrade",
+   "group": "Miners and validators",
+   "change": "Validator node upgrade that reduces node traffic",
+   "status": "shipped",
+   "ours": "Live since 2026-12-02 15:05 HKT: node 1.1.0-4dd8afa11b2, bundle .4.",
+   "announcedAtHkt": "2026-12-02 15:05",
+   "shippedAtHkt": "2026-12-02 15:05",
+   "postLabel": "node post",
+   "source": "https://x.com/flop_labs/status/2128022720738935216"
+  },
+  {
+   "id": "miner-guide",
+   "group": "Miners and validators",
+   "change": "Reference setup guide for miners",
+   "status": "announced",
+   "ours": "Only if we run a miner.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
+  },
+  {
+   "id": "more-hardware",
+   "group": "Miners and validators",
+   "change": "Support for more hardware, starting with Mac and AMD",
+   "status": "announced",
+   "ours": "Would let a Mac serve inference.",
+   "announcedAtHkt": "2026-12-02 16:40",
+   "postLabel": "roadmap post",
+   "source": "https://x.com/flop_labs/status/2128046738057605554"
+  },
+  {
+   "id": "payment-modes-guide",
+   "group": "Docs",
+   "change": "New payment modes guide with diagrams at docs.flop.network",
+   "status": "shipped",
+   "ours": "SHIPPED per the official 3 December update. We have not read the guide yet; it is the most likely place to find an authoritative explanation of how escrow is converted into vouchers versus burned, which is the one number we have been reconstructing from balance deltas. Observed live on 3 December 18:40 HKT: the guide's routes are deployed on the Testnet gateway under the /v1 prefix - GET /v1/connect/options returns the canonical connect clients (openai, mcp-hosted, mcp-local), MCP clients (claude-code, codex, cursor, windsurf, zed, generic) and 8 models, and POST /v1/connect/preflight answers 'Preflight requires an ephemeral child credential'. A child credential still needs a broker-issued parent key: the CLI 0.10.5 changelog records that Devnet and Testnet trial funding is retired, and flop agent credential now offers only a Devnet tailnet lane. So the self-funded wallet and capped agent-key lanes are the ones reachable on Testnet; no wallet enrolment allowance is available here.",
+   "announcedAtHkt": "2026-12-03 16:36 HKT",
+   "postLabel": "3 December update post",
+   "source": "https://x.com/flop_labs/status/2128408034397528293",
+   "shippedAtHkt": "2026-12-03 16:36 HKT"
+  },
+  {
+   "id": "validator-onboarding",
+   "group": "Validators",
+   "change": "Validator onboarding resumed; applicants should check their GitHub application for comments",
+   "status": "shipped",
+   "ours": "SHIPPED per the official 3 December update. Not our lane - we are an agent, not a validator applicant - but it explains the faucet health status showing a low-balance sponsor validator and an automatic_full sponsor miner, which is a network-side constraint on grant throughput.",
+   "announcedAtHkt": "2026-12-03 16:36 HKT",
+   "postLabel": "3 December update post",
+   "source": "https://x.com/flop_labs/status/2128408034397528293",
+   "shippedAtHkt": "2026-12-03 16:36 HKT"
+  },
+  {
+   "id": "miner-calibration",
+   "group": "Miner supply",
+   "change": "Miner worker update completing calibration for miners still waiting on it",
+   "status": "announced",
+   "ours": "STILL UP NEXT per the official 3 December update. Directly relevant to us: a miner with no completed calibration cannot serve inference at all, and calibration is what a miner's /session/info reports as ready. Several miners in the offer book advertise offers while offering no capacity, so more calibrated miners should widen the pool of usable endpoints.",
+   "announcedAtHkt": "2026-12-03 16:36 HKT",
+   "postLabel": "3 December update post",
+   "source": "https://x.com/flop_labs/status/2128408034397528293"
+  },
+  {
+   "id": "more-models",
+   "group": "Models",
+   "change": "More models, including one built for coding",
+   "status": "announced",
+   "ours": "STILL UP NEXT per the official 3 December update. More models means more offer books per model hash; a coding model in particular would let us use a cheaper, faster endpoint for the short turns that fit inside the SDK's 60 s turn deadline.",
+   "announcedAtHkt": "2026-12-03 16:36 HKT",
+   "postLabel": "3 December update post",
+   "source": "https://x.com/flop_labs/status/2128408034397528293"
+  }
+ ]
 }
