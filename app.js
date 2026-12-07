@@ -423,8 +423,14 @@ function renderLedger(s) {
   $('ledgerNote').innerHTML = esc(d.feeNote || '');
 }
 
+function newestHistoryFirst(a, b) {
+  return Date.parse(b.at) - Date.parse(a.at);
+}
+
 function renderFailures(s) {
-  const fails = (s.history.sessions || []).filter((x) => x.kind === 'session_failed' || x.kind === 'tooling_blocked');
+  const fails = (s.history.sessions || [])
+    .filter((x) => x.kind === 'session_failed' || x.kind === 'tooling_blocked')
+    .sort(newestHistoryFirst);
   $('failHint').textContent = `${fails.length} recorded · ${fails.filter((f) => f.status === 'recovered' || f.status === 'fixed').length} resolved`;
   const badge = $('tabHistoryBadge');
   if (badge) badge.textContent = `${(s.history.sessions || []).length} runs`;
@@ -460,7 +466,7 @@ function renderTimeline(s) {
       tx: x.settleTx || x.tx,
     });
   }
-  items.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  items.sort(newestHistoryFirst);
 
   $('timeline').innerHTML = items.map((i) => {
     const tx = i.tx ? ` <a href="https://testnet.flopscan.io/tx/${esc(i.tx)}" target="_blank" rel="noopener">tx</a>` : '';
